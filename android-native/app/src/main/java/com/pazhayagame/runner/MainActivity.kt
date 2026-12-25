@@ -89,7 +89,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
         })
         menuOverlay.addView(TextView(this).apply {
-            text = "Run as the hamster! Escape Alan H.R Berg & collect pink-blue steel flasks."
+            text = "Run as the hamster! Escape Alan H.R Berg & collect pink-blue Bottles."
             setTextColor(Color.parseColor("#DBC5AE"))
             textSize = 14f
             gravity = Gravity.CENTER
@@ -131,7 +131,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { state.age = HamsterAge.PUTHIYA }
         })
         ageRow.addView(Button(this).apply {
-            text = "Pazhaya (+25% Flasks)"
+            text = "Pazhaya (+25% Bottles)"
             setOnClickListener { state.age = HamsterAge.PAZHAYA }
         })
         menuOverlay.addView(ageRow)
@@ -192,13 +192,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateHud() {
-        hudText.text = "${state.distance.toInt()}m   ·   Flasks: ${state.flasksCollected}   ·   Best: ${state.bestDistance}m"
+        hudText.text = "${state.distance.toInt()}m   ·   Bottles: ${state.flasksCollected}   ·   Best: ${state.bestDistance}m"
         dangerBanner.visibility = if (state.phase == GamePhase.PLAYING && state.alanDangerTimer > 0f) View.VISIBLE else View.GONE
     }
 
     private fun showGameOver(dist: Int, flasks: Int) {
         updateHud()
-        overSummary.text = "Distance: ${dist}m   |   Best: ${state.bestDistance}m\nSteel Flasks: $flasks"
+        overSummary.text = "Distance: ${dist}m   |   Best: ${state.bestDistance}m\nBottles: $flasks"
         overOverlay.visibility = View.VISIBLE
     }
 
