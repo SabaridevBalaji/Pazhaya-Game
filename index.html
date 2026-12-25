@@ -50,55 +50,117 @@
       display: block; touch-action: none;
     }
 
-    /* Top HUD */
+    /* ===== SUBWAY SURFERS INSPIRED GLOSSY ARCADE UI ===== */
     .hud {
       position: fixed;
-      top: max(10px, env(safe-area-inset-top));
-      left: max(10px, env(safe-area-inset-left));
-      right: max(10px, env(safe-area-inset-right));
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
       z-index: 10;
       display: flex; align-items: flex-start; justify-content: space-between;
-      gap: 8px; pointer-events: none;
+      gap: 10px; pointer-events: none;
     }
 
-    .hud-left, .hud-right {
-      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
-    }
+    .hud-left { display: flex; align-items: center; gap: 8px; }
+    .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 
-    .chip {
-      pointer-events: auto;
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 11px; border-radius: 14px;
-      background: rgba(28, 19, 13, 0.88);
-      border: 2px solid #966a42;
-      box-shadow: 0 4px 0 rgba(12, 8, 5, 0.65), 0 8px 18px rgba(0,0,0,0.35);
-      backdrop-filter: blur(6px);
-      font-variant-numeric: tabular-nums;
+    .ss-icon-btn {
+      pointer-events: auto; appearance: none;
+      width: 44px; height: 44px; border-radius: 13px;
+      border: 3px solid #ffffff; border-bottom-width: 5px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff; font-weight: 900; font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(12, 34, 62, 0.72), 0 8px 16px rgba(0,0,0,0.3);
+      text-shadow: 0 2px 0 rgba(0,0,0,0.45);
     }
+    .ss-icon-btn.yellow {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #2b1304; text-shadow: none;
+    }
+    .ss-icon-btn:active { transform: translateY(2px); border-bottom-width: 3px; }
 
-    .chip .lbl { font-size: 9px; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; display: block; }
-    .chip b { font-size: 17px; font-weight: 900; color: #fef3c7; line-height: 1.05; display: block; }
+    .ss-score-row { display: flex; align-items: center; gap: 6px; transform: skewX(-10deg); }
+    .ss-mult-star {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      border: 2.5px solid #ffffff; color: #291303;
+      font-weight: 900; font-size: 15px; padding: 3px 10px; border-radius: 10px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+    }
+    .ss-score-pill {
+      background: rgba(15, 23, 42, 0.72);
+      border: 2.5px solid rgba(255,255,255,0.88);
+      border-radius: 12px; padding: 3px 14px; min-width: 112px; text-align: right;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.42);
+    }
+    .ss-score-pill b { font-size: 24px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0f172a; line-height: 1.05; }
+    .ss-bottle-pill {
+      transform: skewX(-10deg); display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(15, 23, 42, 0.72); border: 2px solid rgba(255,255,255,0.85);
+      border-radius: 999px; padding: 3px 12px 3px 7px; box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+    }
+    .ss-bottle-pill b { font-size: 15px; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; }
 
     .flask-icon {
-      width: 18px; height: 26px; border-radius: 5px 5px 6px 6px;
+      width: 15px; height: 22px; border-radius: 4px 4px 5px 5px;
       background: linear-gradient(180deg, #f472b6 0%, #a855f7 48%, #38bdf8 100%);
-      border: 2px solid #fff;
-      position: relative; flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(244, 114, 182, 0.55);
+      border: 2px solid #fff; position: relative; flex-shrink: 0;
     }
     .flask-icon::before {
-      content: ""; position: absolute; top: -6px; left: 3px; right: 3px; height: 5px;
-      border-radius: 2px; background: #cbd5e1; border: 1.5px solid #334155;
+      content: ""; position: absolute; top: -5px; left: 2px; right: 2px; height: 4px;
+      border-radius: 2px; background: #cbd5e1; border: 1px solid #334155;
     }
 
-    .btn-sm {
-      pointer-events: auto; appearance: none;
-      border: 2px solid #966a42; border-bottom-width: 4px;
-      background: linear-gradient(180deg, #543c2a 0%, #362519 100%);
-      color: #fef3c7; font-weight: 900; font-size: 11px;
-      padding: 7px 10px; border-radius: 11px; cursor: pointer;
+    .ss-home {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+      pointer-events: none;
     }
-    .btn-sm:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .ss-home.hidden { display: none; }
+    .ss-logo-wrap { text-align: center; pointer-events: none; margin-top: 6px; }
+    .ss-logo {
+      font-size: clamp(34px, 8vw, 56px); font-weight: 900; letter-spacing: -0.02em; line-height: 0.96;
+      color: #fde047; text-transform: uppercase;
+      transform: rotate(-3deg) skewX(-6deg);
+      -webkit-text-stroke: 3px #1e293b;
+      text-shadow: 0 6px 0 #b45309, 0 11px 0 #0f172a, 0 16px 28px rgba(0,0,0,0.45);
+      margin: 0;
+    }
+    .ss-sublogo {
+      display: inline-block; margin-top: 8px;
+      background: linear-gradient(90deg, #f472b6, #a855f7, #38bdf8);
+      border: 2.5px solid #fff; border-radius: 999px;
+      padding: 3px 14px; font-size: 11px; font-weight: 900;
+      letter-spacing: 0.08em; color: #fff; text-transform: uppercase;
+      box-shadow: 0 4px 0 rgba(15,23,42,0.7);
+    }
+
+    .ss-bottom-bar { width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
+    .ss-play-btn {
+      appearance: none; width: min(300px, 82%);
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 45%, #15803d 100%);
+      border: 4px solid #ffffff; border-bottom-width: 7px; border-radius: 20px;
+      padding: 14px 32px; color: #ffffff; font-size: 25px; font-weight: 900;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      transform: skewX(-8deg); text-shadow: 0 3px 0 #14532d;
+      box-shadow: 0 7px 0 #14532d, 0 14px 26px rgba(0,0,0,0.45); cursor: pointer;
+    }
+    .ss-play-btn:active { transform: skewX(-8deg) translateY(3px); border-bottom-width: 4px; }
+    .ss-nav-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .ss-nav-btn {
+      appearance: none; border: 3px solid #fff; border-bottom-width: 5px;
+      border-radius: 14px; padding: 8px 16px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%);
+      color: #fff; font-weight: 900; font-size: 12px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      transform: skewX(-8deg); cursor: pointer;
+      box-shadow: 0 4px 0 #0c4a6e, 0 8px 14px rgba(0,0,0,0.35);
+    }
+    .ss-nav-btn.pink { background: linear-gradient(180deg, #f472b6 0%, #be185d 100%); box-shadow: 0 4px 0 #831843, 0 8px 14px rgba(0,0,0,0.35); }
+    .ss-nav-btn.gold { background: linear-gradient(180deg, #fde047 0%, #d97706 100%); color: #2b1304; box-shadow: 0 4px 0 #78350f, 0 8px 14px rgba(0,0,0,0.35); }
+    .ss-nav-btn:active { transform: skewX(-8deg) translateY(2px); border-bottom-width: 3px; }
 
     /* Chase Alert Meter & Active Powerups */
     .status-strip {
@@ -298,32 +360,21 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Live HUD -->
+  <!-- Subway Surfers Glossy Arcade HUD -->
   <div class="hud">
     <div class="hud-left">
-      <div class="chip">
-        <div>
-          <span class="lbl">Score</span>
-          <b id="hudScore">0</b>
-        </div>
-      </div>
-      <div class="chip">
-        <div>
-          <span class="lbl">Mult</span>
-          <b id="hudMult" style="color:#fde047;">x1</b>
-        </div>
-      </div>
-      <div class="chip">
-        <div class="flask-icon"></div>
-        <div>
-          <span class="lbl">Bottles</span>
-          <b id="hudFlasks">0</b>
-        </div>
-      </div>
+      <button class="ss-icon-btn yellow" id="btnPause" title="Menu / Pause">&#10074;&#10074;</button>
+      <button class="ss-icon-btn" id="btnMute" title="Sound">&#128266;</button>
     </div>
     <div class="hud-right">
-      <button class="btn-sm" id="btnMute">Sound</button>
-      <button class="btn-sm" id="btnPause">Menu</button>
+      <div class="ss-score-row">
+        <div class="ss-mult-star" id="hudMult">x1</div>
+        <div class="ss-score-pill"><b id="hudScore">0</b></div>
+      </div>
+      <div class="ss-bottle-pill">
+        <div class="flask-icon"></div>
+        <b id="hudFlasks">0</b>
+      </div>
     </div>
   </div>
 
@@ -340,15 +391,30 @@
   <div class="callout" id="callout">CLOSE CALL! +50</div>
   <div class="swipe-hint" id="swipeHint">Swipe ◀ ▶ lanes &nbsp;·&nbsp; ▲ jump &nbsp;·&nbsp; ▼ roll &nbsp;(or Arrows / WASD)</div>
 
-  <!-- Beautiful Start Menu -->
-  <div class="overlay" id="startOverlay">
+  <!-- Subway Surfers Open Home Screen (keeps live 3D hallway visible!) -->
+  <div class="ss-home" id="ssHome">
+    <div class="ss-logo-wrap">
+      <h1 class="ss-logo">Pazhaya<br/>Game</h1>
+      <div class="ss-sublogo">Escape Alan H.R Berg &middot; Best <span id="homeBest">0m</span> &middot; Caught <span id="alanBodyCountHome">54</span></div>
+    </div>
+    <div class="ss-bottom-bar">
+      <button class="ss-play-btn" id="btnPlay">TAP TO PLAY</button>
+      <div class="ss-nav-row">
+        <button class="ss-nav-btn pink" id="btnOpenSkins">Hamsters</button>
+        <button class="ss-nav-btn gold" id="btnOpenShop">Missions &amp; Shop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Overlay (Skins / Missions & Shop) -->
+  <div class="overlay hidden" id="startOverlay">
     <div class="card">
       <div class="hero">
         <div class="hero-av"><img id="cardImg" alt="Alan H.R Berg" /></div>
         <div style="text-align:left;">
-          <div class="kicker">3D Endless Runner &middot; Subway Surfers Style</div>
-          <h1>Pazhaya Game</h1>
-          <p style="margin:0;">Run as the <strong>hamster</strong> escaping <strong>Alan H.R Berg</strong> down the house hallway! Collect <strong>pink-blue Bottles</strong>, dodge tables, jump &amp; roll!</p>
+          <div class="kicker">Pazhaya Game &middot; Hamsters &amp; Shop</div>
+          <h1>Customize &amp; Upgrade</h1>
+          <p style="margin:0;">Pick your <strong>hamster</strong> &amp; spend <strong>pink-blue Bottles</strong> on upgrades!</p>
         </div>
       </div>
 
@@ -378,7 +444,10 @@
         </div>
       </div>
 
-      <button class="btn-play" id="btnPlay">Run From Alan!</button>
+      <div class="actions">
+        <button class="ss-play-btn" style="font-size:18px;padding:10px 26px;width:auto;" id="btnDrawerPlay">PLAY NOW</button>
+        <button class="ss-nav-btn" id="btnCloseDrawer">Back</button>
+      </div>
     </div>
   </div>
 
@@ -517,8 +586,9 @@
         document.getElementById("menuBest").textContent = Math.floor(bestDist) + "m";
         document.getElementById("menuTotalFlasks").textContent = Math.floor(totalFlasksBank);
         document.getElementById("menuPermMult").textContent = "x" + permMult;
-        const bc = document.getElementById("alanBodyCount");
-        if (bc) bc.textContent = alanCaughtCount;
+        const bc = document.getElementById("alanBodyCount"); if (bc) bc.textContent = alanCaughtCount;
+        const hb = document.getElementById("homeBest"); if (hb) hb.textContent = Math.floor(bestDist) + "m";
+        const bch = document.getElementById("alanBodyCountHome"); if (bch) bch.textContent = alanCaughtCount;
 
         const ml = document.getElementById("missionList");
         ml.innerHTML = "";
@@ -625,7 +695,14 @@
           noise.start(t0);
         },
         powerup() { [523, 659, 784, 1046].forEach((f, i) => this.tone("triangle", f, f * 1.05, 0.12, 0.1, i * 0.06)); },
-        stumble() { this.tone("sawtooth", 190, 75, 0.18, 0.12); },
+        stumble() {
+          if (this.muted || !this.ctx) return;
+          // Punchy wooden chair/table THUD + double clatter rattle!
+          this.tone("sine", 145, 48, 0.16, 0.24, 0);
+          this.tone("triangle", 320, 120, 0.08, 0.16, 0.01);
+          this.tone("triangle", 260, 95, 0.07, 0.12, 0.08);
+          this.tone("sawtooth", 180, 72, 0.11, 0.07, 0.02);
+        },
         caught() { [280, 220, 150].forEach((f, i) => this.tone("sawtooth", f, f * 0.8, 0.22, 0.11, i * 0.11)); }
       };
 
@@ -1110,19 +1187,26 @@
         let h = 1.0, minY = 0, speedZ = 0;
 
         if (kind === "table") {
-          // Low coffee table — JUMP OVER!
-          const top = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 1.3), new THREE.MeshStandardMaterial({ color: 0x8f5932, roughness: 0.6 }));
-          top.position.y = 0.85; top.castShadow = true;
-          const legGeo = new THREE.BoxGeometry(0.18, 0.8, 0.18);
-          const legMat = new THREE.MeshStandardMaterial({ color: 0x4f2e15 });
-          [[-0.82, -0.45], [0.82, -0.45], [-0.82, 0.45], [0.82, 0.45]].forEach(([lx, lz]) => {
-            const leg = new THREE.Mesh(legGeo, legMat); leg.position.set(lx, 0.4, lz); g.add(leg);
+          // Detailed 3D wooden slatted chair/coffee table with grooves, cross-bars & solid jump hitbox!
+          const topMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xa6693a, roughness: 0.54 });
+          const grooveMat = new THREE.MeshStandardMaterial({ color: 0x4b2912, roughness: 0.72 });
+          const top = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.22, 1.38), topMat);
+          top.position.y = 0.86; top.castShadow = true; top.receiveShadow = true;
+          g.add(top);
+          [-0.42, 0, 0.42].forEach((gz) => {
+            const groove = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.045, 0.08), grooveMat);
+            groove.position.set(0, 0.97, gz); g.add(groove);
           });
-          // Bright warning trim strip so jump-height reads instantly!
-          const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.08, 1.33), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-          stripe.position.y = 0.98;
-          g.add(top, stripe);
-          h = 1.02; minY = 0;
+          const legGeo = new THREE.BoxGeometry(0.22, 0.86, 0.22);
+          [[-0.86, -0.48], [0.86, -0.48], [-0.86, 0.48], [0.86, 0.48]].forEach(([lx, lz]) => {
+            const leg = new THREE.Mesh(legGeo, grooveMat); leg.position.set(lx, 0.43, lz); leg.castShadow = true; g.add(leg);
+          });
+          const barF = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.12, 0.12), grooveMat); barF.position.set(0, 0.28, 0.48);
+          const barB = barF.clone(); barB.position.z = -0.48;
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.07, 0.16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+          stripe.position.set(0, 0.98, 0.64);
+          g.add(barF, barB, stripe);
+          h = 1.05; minY = 0;
         } else if (kind === "banner") {
           // Overhead barrier — SLIDE/ROLL UNDER!
           const pGeo = new THREE.BoxGeometry(0.22, 2.7, 0.22);
@@ -1136,13 +1220,23 @@
           g.add(pL, pR, beam, arrow);
           h = 2.6; minY = 1.12; // Safe gap underneath for sliding!
         } else if (kind === "sofa") {
-          // Tall sofa block — SWITCH LANES!
-          const base = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.35, 2.6), new THREE.MeshStandardMaterial({ color: 0x3b6c88, roughness: 0.72 }));
-          base.position.y = 0.68; base.castShadow = true;
-          const back = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.9, 0.5), new THREE.MeshStandardMaterial({ color: 0x264b61, roughness: 0.72 }));
-          back.position.set(0, 1.4, -1.05); back.castShadow = true;
-          g.add(base, back);
-          h = 2.4; minY = 0;
+          // Deeply grooved 3D tufted sofa with armrests, cushion seams & golden pillow!
+          const sMat = new THREE.MeshStandardMaterial({ map: wallDetailTex, color: 0x3b6c88, roughness: 0.78 });
+          const dMat = new THREE.MeshStandardMaterial({ map: wallDetailTex, color: 0x22465c, roughness: 0.8 });
+          const base = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.78, 2.58), dMat);
+          base.position.y = 0.39; base.castShadow = true; base.receiveShadow = true;
+          [-0.62, 0.62].forEach((cz) => {
+            const cush = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.34, 1.12), sMat);
+            cush.position.set(0, 0.92, cz); cush.castShadow = true; g.add(cush);
+          });
+          const back = new THREE.Mesh(new THREE.BoxGeometry(2.16, 1.5, 0.48), dMat);
+          back.position.set(0, 1.5, -1.06); back.castShadow = true;
+          const armL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 2.58), sMat); armL.position.set(-0.98, 0.9, 0);
+          const armR = armL.clone(); armR.position.x = 0.98;
+          const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.46, 0.24), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.7 }));
+          pillow.position.set(-0.45, 1.32, -0.68); pillow.rotation.z = 0.24;
+          g.add(base, back, armL, armR, pillow);
+          h = 2.35; minY = 0;
         } else if (kind === "ball") {
           // Rolling clear hamster ball obstacle!
           const ball = new THREE.Mesh(new THREE.SphereGeometry(0.78, 16, 14), new THREE.MeshStandardMaterial({ color: 0xf472b6, transparent: true, opacity: 0.48, roughness: 0.15 }));
@@ -1457,6 +1551,7 @@
         phase = "intro";
         showCallout("HEY! STOP THAT HAMSTER!", 2250);
         sfx.stumble();
+        document.getElementById("ssHome").classList.add("hidden");
         document.getElementById("startOverlay").classList.add("hidden");
         document.getElementById("overOverlay").classList.add("hidden");
         updateHUD();
@@ -1613,17 +1708,32 @@
       });
 
       document.getElementById("btnPlay").addEventListener("click", startGame);
+      document.getElementById("btnDrawerPlay").addEventListener("click", startGame);
+      document.getElementById("btnOpenSkins").addEventListener("click", () => {
+        document.getElementById("ssHome").classList.add("hidden");
+        document.getElementById("startOverlay").classList.remove("hidden");
+      });
+      document.getElementById("btnOpenShop").addEventListener("click", () => {
+        document.getElementById("ssHome").classList.add("hidden");
+        document.getElementById("startOverlay").classList.remove("hidden");
+      });
+      document.getElementById("btnCloseDrawer").addEventListener("click", () => {
+        document.getElementById("startOverlay").classList.add("hidden");
+        document.getElementById("ssHome").classList.remove("hidden");
+      });
       document.getElementById("btnRetry").addEventListener("click", startGame);
       document.getElementById("btnOverMenu").addEventListener("click", () => {
         phase = "menu"; document.getElementById("overOverlay").classList.add("hidden");
-        document.getElementById("startOverlay").classList.remove("hidden");
+        document.getElementById("startOverlay").classList.add("hidden");
+        document.getElementById("ssHome").classList.remove("hidden");
       });
       document.getElementById("btnPause").addEventListener("click", () => {
         phase = "menu"; document.getElementById("overOverlay").classList.add("hidden");
-        document.getElementById("startOverlay").classList.remove("hidden");
+        document.getElementById("startOverlay").classList.add("hidden");
+        document.getElementById("ssHome").classList.remove("hidden");
       });
       const btnMute = document.getElementById("btnMute");
-      btnMute.addEventListener("click", () => { sfx.muted = !sfx.muted; btnMute.textContent = sfx.muted ? "Muted" : "Sound"; });
+      btnMute.addEventListener("click", () => { sfx.muted = !sfx.muted; btnMute.innerHTML = sfx.muted ? "&#128263;" : "&#128266;"; });
 
       window.addEventListener("resize", () => {
         camera.aspect = window.innerWidth / window.innerHeight;
