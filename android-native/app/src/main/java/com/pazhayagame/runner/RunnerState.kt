@@ -67,8 +67,8 @@ class RunnerState(private val onHudUpdate: () -> Unit, private val onGameOver: (
     @Volatile var distance: Float = 0f
     @Volatile var flasksCollected: Int = 0
     @Volatile var alanDangerTimer: Float = 0f
-    @Volatile var alanZ: Float = 5.4f
-    @Volatile var alanX: Float = 0.5f
+    @Volatile var alanZ: Float = 4.95f
+    @Volatile var alanX: Float = 0f
     @Volatile var runTime: Float = 0f
     @Volatile var shake: Float = 0f
     @Volatile var scrollZ: Float = 0f
@@ -93,8 +93,8 @@ class RunnerState(private val onHudUpdate: () -> Unit, private val onGameOver: (
         distance = 0f
         flasksCollected = 0
         alanDangerTimer = 0f
-        alanZ = 5.6f
-        alanX = 0.5f
+        alanZ = 4.95f
+        alanX = 0f
         runTime = 0f
         shake = 0f
         nextSpawnZ = -22f
@@ -159,11 +159,10 @@ class RunnerState(private val onHudUpdate: () -> Unit, private val onGameOver: (
         }
         if (slideTimer > 0f) slideTimer = max(0f, slideTimer - dt)
 
-        // Alan H.R Berg chaser position (Subway Surfers spacing — visible, never blocking camera!)
+        // Alan H.R Berg chaser position — centered cleanly behind the hamster!
         val targetAlanZ = if (alanDangerTimer > 0f) 2.55f else 4.95f
         alanZ += (targetAlanZ - alanZ) * min(1f, dt * 6f)
-        val sideOffset = if (alanDangerTimer > 0f) 0.35f else 0.72f
-        alanX += (playerX * 0.85f + sideOffset - alanX) * min(1f, dt * 5f)
+        alanX += (playerX - alanX) * min(1f, dt * 6.5f)
 
         // Spawn hallway chunks ahead
         nextSpawnZ += speed * dt

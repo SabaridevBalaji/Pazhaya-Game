@@ -132,6 +132,7 @@
     .pu-badge.shield { background: rgba(14, 165, 233, 0.92); }
     .pu-badge.magnet { background: rgba(236, 72, 153, 0.92); }
     .pu-badge.double { background: rgba(234, 179, 8, 0.95); color: #261404; }
+    .pu-badge.jetpack { background: linear-gradient(90deg, #f97316, #ec4899); color: #fff; }
 
     /* Subtle swipe hint at bottom */
     .swipe-hint {
@@ -245,8 +246,14 @@
     <div class="hud-left">
       <div class="chip">
         <div>
-          <span class="lbl">Distance</span>
-          <b id="hudDist">0m</b>
+          <span class="lbl">Score</span>
+          <b id="hudScore">0</b>
+        </div>
+      </div>
+      <div class="chip">
+        <div>
+          <span class="lbl">Mult</span>
+          <b id="hudMult" style="color:#fde047;">x1</b>
         </div>
       </div>
       <div class="chip">
@@ -254,12 +261,6 @@
         <div>
           <span class="lbl">Flasks</span>
           <b id="hudFlasks">0</b>
-        </div>
-      </div>
-      <div class="chip">
-        <div>
-          <span class="lbl">Speed</span>
-          <b id="hudSpeed">1.0x</b>
         </div>
       </div>
     </div>
@@ -412,11 +413,47 @@
         roll() { this.tone("triangle", 220, 110, 0.11, 0.09); },
         flask() {
           const now = performance.now();
-          this.streak = now - this.lastFlask < 650 ? Math.min(10, this.streak + 1) : 0;
+          this.streak = now - this.lastFlask < 650 ? Math.min(8, this.streak + 1) : 0;
           this.lastFlask = now;
-          const p = 1 + this.streak * 0.06;
-          this.tone("sine", 780 * p, 1180 * p, 0.09, 0.09);
-          this.tone("triangle", 1180 * p, 1560 * p, 0.08, 0.05, 0.04);
+          if (this.muted || !this.ctx) return;
+          const t0 = this.ctx.currentTime;
+          const pitch = 1 + this.streak * 0.035;
+          // Metallic steel bar hitting hollow stainless-steel flask (inharmonic partials + crisp clank!)
+          const partials = [
+            [1120 * pitch, 0.24, 0.14],
+            [2375 * pitch, 0.20, 0.09],
+            [3680 * pitch, 0.15, 0.06],
+            [5190 * pitch, 0.10, 0.04]
+          ];
+          partials.forEach(([freq, dur, vol]) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, t0);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + dur);
+            gain.gain.setValueAtTime(vol, t0);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+          });
+          // Short crisp metallic impact transient
+          const bufLen = Math.floor(this.ctx.sampleRate * 0.025);
+          const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buf;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = "bandpass";
+          hp.frequency.setValueAtTime(2800 * pitch, t0);
+          hp.Q.setValueAtTime(3.2, t0);
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.18, t0);
+          ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.028);
+          noise.connect(hp); hp.connect(ng); ng.connect(this.ctx.destination);
+          noise.start(t0);
         },
         powerup() { [523, 659, 784, 1046].forEach((f, i) => this.tone("triangle", f, f * 1.05, 0.12, 0.1, i * 0.06)); },
         stumble() { this.tone("sawtooth", 190, 75, 0.18, 0.12); },
@@ -506,16 +543,16 @@
             g.beginPath(); g.ellipse(x, y, rx, ry, 0.2, 0, Math.PI * 2); g.fill();
           });
         }
-        // Soft directional fur strokes so the hamster looks plush & furry (not a glossy ball!)
-        for (let i = 0; i < 460; i++) {
+        // Subtle fine matte fur strokes (soft plush look, no lumpy bumps!)
+        for (let i = 0; i < 650; i++) {
           const fx = Math.random() * 256;
           const fy = Math.random() * 128;
-          const len = 5 + Math.random() * 9;
-          g.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.2)" : "rgba(30,18,10,0.22)";
-          g.lineWidth = 1.6;
+          const len = 3 + Math.random() * 5;
+          g.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.11)" : "rgba(30,18,10,0.12)";
+          g.lineWidth = 1.0;
           g.beginPath();
           g.moveTo(fx, fy);
-          g.lineTo(fx + len, fy + (Math.random() - 0.5) * 4);
+          g.lineTo(fx + len, fy + (Math.random() - 0.5) * 1.6);
           g.stroke();
         }
         return new THREE.CanvasTexture(c);
@@ -541,11 +578,12 @@
       const SEG_COUNT = 5;
       const segments = [];
       let recycledCount = 0;
+      let currentZoneIdx = 0;
       const ZONES = [
-        { name: "Living Room", wall: 0xf4e3c6, base: 0x9e6a3e, rug: 0x8d3d35, floor: 0xd9a875, win: 0xfff8d6, arch: 0x5c361a },
-        { name: "Kitchen", wall: 0xdcfce7, base: 0x64748b, rug: 0x0f766e, floor: 0xf1f5f9, win: 0xe0f2fe, arch: 0x334155 },
-        { name: "Sunset Veranda", wall: 0xfed7aa, base: 0x7c2d12, rug: 0xb45309, floor: 0xc28a5c, win: 0xfde68a, arch: 0x451a03 },
-        { name: "Cozy Loft", wall: 0xddd6fe, base: 0x4338ca, rug: 0x6d28d9, floor: 0xb8a38d, win: 0xfef08a, arch: 0x312e81 }
+        { name: "Living Room", wall: 0xf4e3c6, base: 0x9e6a3e, rug: 0x8d3d35, floor: 0xd9a875, win: 0xfff8d6, arch: 0x5c361a, fog: 0xf2dec0 },
+        { name: "Kitchen", wall: 0xdcfce7, base: 0x475569, rug: 0x0f766e, floor: 0xf1f5f9, win: 0xe0f2fe, arch: 0x334155, fog: 0xdcfce7 },
+        { name: "Sunset Veranda", wall: 0xfed7aa, base: 0x7c2d12, rug: 0xb45309, floor: 0xc28a5c, win: 0xfde68a, arch: 0x451a03, fog: 0xfed7aa },
+        { name: "Cozy Loft", wall: 0xddd6fe, base: 0x4338ca, rug: 0x6d28d9, floor: 0xb8a38d, win: 0xfef08a, arch: 0x312e81, fog: 0xddd6fe }
       ];
 
       function applyZoneToSegment(seg, zoneIdx) {
@@ -611,40 +649,26 @@
         segments.push(createHallSegment(-i * SEG_LEN + 8, Math.floor(i / 2)));
       }
 
-      // ======== PLAYABLE 3D FURRY HAMSTER (fluffy tufts, cheek puffs & soft fur shader!) ========
+      // ======== PLAYABLE 3D SOFT PLUSH HAMSTER (clean silhouette + fine fur texture!) ========
       const hamsterGroup = new THREE.Group();
-      const hamsterBodyMat = new THREE.MeshStandardMaterial({ map: hamsterTexCache[selectedSkin.id], roughness: 0.96, metalness: 0.0 });
+      const hamsterBodyMat = new THREE.MeshStandardMaterial({ map: hamsterTexCache[selectedSkin.id], roughness: 0.94, metalness: 0.0 });
       const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf48fb1, roughness: 0.65 });
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
 
-      const hBody = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 16), hamsterBodyMat);
-      hBody.scale.set(1.06, 0.88, 1.25); hBody.position.y = 0.5; hBody.castShadow = true;
+      const hBody = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 20), hamsterBodyMat);
+      hBody.scale.set(1.06, 0.86, 1.24); hBody.position.y = 0.5; hBody.castShadow = true;
 
-      // Soft layered fur tufts along back, hips & sides so it reads plush & furry!
-      const tuftGeo = new THREE.SphereGeometry(0.24, 10, 8);
-      const furTufts = [
-        [0, 0.88, 0.08, 1.25, 0.65, 1.15],
-        [-0.36, 0.66, 0.22, 0.9, 0.8, 1.0],
-        [0.36, 0.66, 0.22, 0.9, 0.8, 1.0],
-        [-0.32, 0.72, -0.22, 0.82, 0.72, 0.85],
-        [0.32, 0.72, -0.22, 0.82, 0.72, 0.85],
-        [0, 0.68, 0.44, 1.1, 0.78, 0.9],
-        [-0.44, 0.48, 0.02, 0.8, 0.85, 0.95],
-        [0.44, 0.48, 0.02, 0.8, 0.85, 0.95]
-      ];
-      furTufts.forEach(([tx, ty, tz, sx, sy, sz]) => {
-        const tuft = new THREE.Mesh(tuftGeo, hamsterBodyMat);
-        tuft.position.set(tx, ty, tz);
-        tuft.scale.set(sx, sy, sz);
-        hamsterGroup.add(tuft);
-      });
+      // Subtle cute side cheek puffs only (keeps body smooth & plush, not lumpy!)
+      const cheekGeo = new THREE.SphereGeometry(0.24, 12, 10);
+      const cheekL = new THREE.Mesh(cheekGeo, hamsterBodyMat); cheekL.position.set(-0.34, 0.44, -0.34); cheekL.scale.set(0.95, 0.82, 0.85);
+      const cheekR = new THREE.Mesh(cheekGeo, hamsterBodyMat); cheekR.position.set(0.34, 0.44, -0.34); cheekR.scale.set(0.95, 0.82, 0.85);
 
-      const earGeo = new THREE.SphereGeometry(0.17, 10, 8);
-      const earL = new THREE.Mesh(earGeo, hamsterBodyMat); earL.position.set(-0.3, 0.94, -0.26);
-      const earR = new THREE.Mesh(earGeo, hamsterBodyMat); earR.position.set(0.3, 0.94, -0.26);
-      const earInL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), pinkMat); earInL.position.set(-0.3, 0.94, -0.35);
-      const earInR = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), pinkMat); earInR.position.set(0.3, 0.94, -0.35);
-      const tail = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), hamsterBodyMat); tail.position.set(0, 0.44, 0.7);
+      const earGeo = new THREE.SphereGeometry(0.16, 12, 10);
+      const earL = new THREE.Mesh(earGeo, hamsterBodyMat); earL.position.set(-0.29, 0.92, -0.26);
+      const earR = new THREE.Mesh(earGeo, hamsterBodyMat); earR.position.set(0.29, 0.92, -0.26);
+      const earInL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), pinkMat); earInL.position.set(-0.29, 0.92, -0.35);
+      const earInR = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), pinkMat); earInR.position.set(0.29, 0.92, -0.35);
+      const tail = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), hamsterBodyMat); tail.position.set(0, 0.44, 0.66);
       const footL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), pinkMat); footL.position.set(-0.28, 0.12, 0.2);
       const footR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), pinkMat); footR.position.set(0.28, 0.12, -0.2);
       // Shield hamster ball (visible when shield power-up active!)
@@ -654,7 +678,32 @@
       );
       shieldBall.position.y = 0.65; shieldBall.visible = false;
 
-      hamsterGroup.add(hBody, earL, earR, earInL, earInR, tail, footL, footR, shieldBall);
+      // 3D Twin-Thruster Jetpack strapped to the hamster during flight!
+      const jetpackGroup = new THREE.Group();
+      const jpTankMat = new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.45, roughness: 0.3 });
+      const jpCapMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
+      const jpFlameMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      [-0.2, 0.2].forEach((tx) => {
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.56, 10), jpTankMat);
+        tank.position.set(tx, 0.65, 0.32); tank.rotation.x = 0.65;
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.14, 10), jpCapMat);
+        nozzle.position.set(tx, 0.42, 0.55); nozzle.rotation.x = 0.65;
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.58, 8), jpFlameMat);
+        flame.position.set(tx, 0.18, 0.72); flame.rotation.x = Math.PI + 0.65;
+        jetpackGroup.add(tank, nozzle, flame);
+      });
+      jetpackGroup.visible = false;
+
+      // Glowing pink magnet aura ring (only visible when Magnet power-up is active!)
+      const magnetRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.95, 1.18, 24),
+        new THREE.MeshBasicMaterial({ color: 0xf472b6, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+      );
+      magnetRing.rotation.x = -Math.PI / 2;
+      magnetRing.position.y = 0.08;
+      magnetRing.visible = false;
+
+      hamsterGroup.add(hBody, cheekL, cheekR, earL, earR, earInL, earInR, tail, footL, footR, shieldBall, jetpackGroup, magnetRing);
       hamsterGroup.position.set(0, 0, 0);
       scene.add(hamsterGroup);
 
@@ -684,7 +733,14 @@
       aTorso.position.y = 1.56; aTorso.castShadow = true;
 
       const aArmL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.88, 0.28), darkPantsMat); aArmL.position.set(-0.7, 1.65, 0); aArmL.castShadow = true;
-      const aArmR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.88, 0.28), darkPantsMat); aArmR.position.set(0.7, 1.65, 0); aArmR.castShadow = true;
+      // Alan's right arm + hand grabber anchor (holds the hamster when caught!)
+      const aArmRGroup = new THREE.Group();
+      aArmRGroup.position.set(0.7, 2.02, 0);
+      const aArmR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.88, 0.28), darkPantsMat);
+      aArmR.position.y = -0.36; aArmR.castShadow = true;
+      const aHand = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), skinMat);
+      aHand.position.set(0, -0.82, 0);
+      aArmRGroup.add(aArmR, aHand);
 
       // True 3D sculpted Alan H.R Berg head (skin sphere, 3D hair, 3D glasses, ears, clean portrait front!)
       const alanHeadGroup = new THREE.Group();
@@ -736,8 +792,8 @@
       neck.position.y = -0.46;
 
       alanHeadGroup.add(neck, headSphere, hairBack, hairTop, earLA, earRA, rimL, rimR, bridge, lensL, lensR, faceDisc);
-      alanGroup.add(aLegL, aLegR, aTorso, aArmL, aArmR, alanHeadGroup);
-      alanGroup.position.set(0.85, 0, 4.4);
+      alanGroup.add(aLegL, aLegR, aTorso, aArmL, aArmRGroup, alanHeadGroup);
+      alanGroup.position.set(0, 0, 4.9);
       alanGroup.scale.setScalar(0.82); // Clean Subway Surfers inspector proportions!
       scene.add(alanGroup);
 
@@ -817,10 +873,12 @@
 
       function createPowerupMesh(kind) {
         const g = new THREE.Group();
-        const col = kind === "shield" ? 0x38bdf8 : kind === "magnet" ? 0xf472b6 : 0xfbbf24;
+        const col = kind === "shield" ? 0x38bdf8 : kind === "magnet" ? 0xf472b6 : kind === "jetpack" ? 0xf97316 : 0xfbbf24;
         const orb = new THREE.Mesh(
-          kind === "magnet" ? new THREE.TorusGeometry(0.38, 0.12, 10, 20, Math.PI) : new THREE.OctahedronGeometry(0.45, 0),
-          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.38, roughness: 0.25 })
+          kind === "magnet" ? new THREE.TorusGeometry(0.38, 0.12, 10, 20, Math.PI)
+            : kind === "jetpack" ? new THREE.CylinderGeometry(0.24, 0.28, 0.72, 12)
+            : new THREE.OctahedronGeometry(0.45, 0),
+          new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, roughness: 0.25 })
         );
         orb.position.y = 0.9;
         const halo = new THREE.Mesh(new THREE.RingGeometry(0.56, 0.66, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
@@ -830,16 +888,19 @@
       }
 
       // ======== GAME STATE ========
-      let phase = "menu"; // menu | playing | over
+      let phase = "menu"; // menu | playing | caught | over
+      let caughtTimer = 0;
       let lane = 1; // 0, 1, 2
       let targetX = 0;
       let y = 0, vy = 0;
       let sliding = 0; // remaining slide timer
       let speed = 17.5;
       let dist = 0;
+      let score = 0;
+      let baseMult = 1;
       let runFlasks = 0;
       let alanDanger = 0; // > 0 means Alan is right behind you!
-      let shieldTime = 0, magnetTime = 0, doubleTime = 0;
+      let shieldTime = 0, magnetTime = 0, doubleTime = 0, jetpackTime = 0, landGrace = 0, skyFlaskTimer = 0;
       let stumbleShake = 0;
       let nextSpawnZ = -22;
       let runTime = 0;
@@ -881,11 +942,13 @@
           if (Math.random() < 0.7) {
             obstacles.push(createObstacle("sofa", otherLanes[0], baseZ));
           }
-          // Flask trail curving over the table OR straight through banner
+          // Flask trail cleanly ABOVE the table OR spaced neatly past the banner (never inside hitbox!)
           for (let i = -2; i <= 2; i++) {
+            if (obsKind === "banner" && i === 0) continue; // never hide a bottle inside the barrier!
             const fm = createFlaskBottleMesh();
-            const fy = obsKind === "table" ? Math.max(0.25, 2.05 - Math.abs(i) * 0.42) : 0.22;
-            fm.position.set(LANES[safeLane], fy, baseZ + i * 2.15);
+            const fy = obsKind === "table" ? Math.max(0.32, 2.25 - Math.abs(i) * 0.38) : 0.22;
+            const fz = obsKind === "banner" ? baseZ + i * 2.35 : baseZ + i * 2.15;
+            fm.position.set(LANES[safeLane], fy, fz);
             scene.add(fm);
             flasks.push({ mesh: fm, collected: false });
           }
@@ -911,9 +974,9 @@
           }
         }
 
-        // Occasional power-up floating in the open lane
-        if (Math.random() < 0.22) {
-          const kinds = ["shield", "magnet", "double"];
+        // Occasional power-up floating in the open lane (including Jetpack flight!)
+        if (Math.random() < 0.28) {
+          const kinds = ["shield", "magnet", "double", "jetpack"];
           const kind = kinds[Math.floor(Math.random() * kinds.length)];
           const pm = createPowerupMesh(kind);
           pm.position.set(LANES[safeLane], 0.35, baseZ - 6.8);
@@ -925,13 +988,17 @@
       function startGame() {
         sfx.unlock();
         clearEntities();
-        lane = 1; targetX = 0; y = 0; vy = 0; sliding = 0;
+        lane = 1; targetX = 0; y = 0; vy = 0; sliding = 0; caughtTimer = 0;
         speed = selectedAge === "puthiya" ? 18.2 : 17.0;
-        dist = 0; runFlasks = 0; alanDanger = 0; runTime = 0;
-        shieldTime = 0; magnetTime = 0; doubleTime = 0; stumbleShake = 0;
+        dist = 0; score = 0; baseMult = 1; runFlasks = 0; alanDanger = 0; runTime = 0;
+        shieldTime = 0; magnetTime = 0; doubleTime = 0; jetpackTime = 0; landGrace = 0; skyFlaskTimer = 0; stumbleShake = 0;
+        jetpackGroup.visible = false; magnetRing.visible = false;
         hamsterGroup.position.set(0, 0, 0);
         hamsterGroup.rotation.set(0, 0, 0);
-        alanGroup.position.set(0.6, 0, 5.8);
+        hamsterGroup.scale.set(1, 1, 1);
+        alanGroup.position.set(0, 0, 4.9);
+        alanGroup.rotation.set(0, 0, 0);
+        aArmRGroup.rotation.set(0, 0, 0);
         nextSpawnZ = -22;
         for (let i = 0; i < 4; i++) { spawnPattern(nextSpawnZ); nextSpawnZ -= 18; }
         phase = "playing";
@@ -943,29 +1010,40 @@
       }
 
       function gameOver() {
-        phase = "over";
+        if (phase === "caught" || phase === "over") return;
+        phase = "caught";
+        caughtTimer = 0;
         sfx.caught();
-        stumbleShake = 0.6;
+        stumbleShake = 0.5;
         if (dist > bestDist) { bestDist = Math.floor(dist); setNum("pazhaya_run_best", bestDist); }
         totalFlasksBank += runFlasks;
         setNum("pazhaya_run_flasks", totalFlasksBank);
         updateMenuStats();
-        document.getElementById("overDist").textContent = Math.floor(dist) + "m";
-        document.getElementById("overBest").textContent = Math.floor(bestDist) + "m";
-        document.getElementById("overFlasks").textContent = runFlasks;
-        document.getElementById("overOverlay").classList.remove("hidden");
         document.getElementById("dangerPill").classList.remove("show");
+        setTimeout(() => {
+          if (phase !== "caught") return;
+          phase = "over";
+          document.getElementById("overDist").textContent = Math.floor(dist) + "m";
+          document.getElementById("overBest").textContent = Math.floor(bestDist) + "m";
+          document.getElementById("overFlasks").textContent = runFlasks;
+          document.getElementById("overOverlay").classList.remove("hidden");
+        }, 1150);
+      }
+
+      function getActiveMult() {
+        return baseMult * (doubleTime > 0 ? 2 : 1);
       }
 
       function updateHUD() {
-        document.getElementById("hudDist").textContent = Math.floor(dist) + "m";
+        document.getElementById("hudScore").textContent = Math.floor(score);
+        document.getElementById("hudMult").textContent = "x" + getActiveMult();
         document.getElementById("hudFlasks").textContent = runFlasks;
-        document.getElementById("hudSpeed").textContent = (speed / 17.5).toFixed(1) + "x";
         document.getElementById("dangerPill").classList.toggle("show", phase === "playing" && alanDanger > 0);
         const pr = document.getElementById("puRow"); pr.innerHTML = "";
         if (shieldTime > 0) pr.innerHTML += `<div class="pu-badge shield">Ball Shield ${Math.ceil(shieldTime)}s</div>`;
         if (magnetTime > 0) pr.innerHTML += `<div class="pu-badge magnet">Magnet ${Math.ceil(magnetTime)}s</div>`;
-        if (doubleTime > 0) pr.innerHTML += `<div class="pu-badge double">2× Flasks ${Math.ceil(doubleTime)}s</div>`;
+        if (doubleTime > 0) pr.innerHTML += `<div class="pu-badge double">2× Mult ${Math.ceil(doubleTime)}s</div>`;
+        if (jetpackTime > 0) pr.innerHTML += `<div class="pu-badge jetpack">Jetpack ${Math.ceil(jetpackTime)}s</div>`;
       }
 
       // ======== SWIPE + KEYBOARD CONTROLS ========
@@ -1093,21 +1171,36 @@
         if (phase === "playing") {
           speed = Math.min(34, speed + dt * 0.24);
           dist += speed * dt * 0.65;
+          baseMult = Math.min(8, 1 + Math.floor(dist / 120));
+          score += speed * dt * 1.4 * getActiveMult();
+          magnetRing.visible = magnetTime > 0;
+          if (magnetTime > 0) magnetRing.rotation.z += dt * 4;
           if (alanDanger > 0) alanDanger = Math.max(0, alanDanger - dt);
           if (shieldTime > 0) shieldTime = Math.max(0, shieldTime - dt);
           if (magnetTime > 0) magnetTime = Math.max(0, magnetTime - dt);
           if (doubleTime > 0) doubleTime = Math.max(0, doubleTime - dt);
+          if (landGrace > 0) landGrace = Math.max(0, landGrace - dt);
+          if (jetpackTime > 0) {
+            jetpackTime = Math.max(0, jetpackTime - dt);
+            if (jetpackTime === 0) landGrace = 1.8;
+          }
           if (stumbleShake > 0) stumbleShake = Math.max(0, stumbleShake - dt * 1.8);
 
-          // Move infinite hallway segments forward & cycle house zones!
+          // Move infinite hallway segments forward & cycle house zones visibly every ~2 segments!
           for (const seg of segments) {
             seg.position.z += speed * dt;
             if (seg.position.z > SEG_LEN + 6) {
               seg.position.z -= SEG_LEN * SEG_COUNT;
               recycledCount += 1;
-              applyZoneToSegment(seg, Math.floor(recycledCount / 3));
+              const nextZone = Math.floor(recycledCount / 2) % ZONES.length;
+              applyZoneToSegment(seg, nextZone);
+              currentZoneIdx = nextZone;
             }
           }
+          // Smoothly blend room background & fog color into the active house zone!
+          const zCol = new THREE.Color(ZONES[currentZoneIdx].fog);
+          scene.background.lerp(zCol, Math.min(1, dt * 1.4));
+          scene.fog.color.lerp(zCol, Math.min(1, dt * 1.4));
 
           // Spawn new patterns seamlessly ahead
           nextSpawnZ += speed * dt;
@@ -1122,11 +1215,28 @@
           hamsterGroup.position.x += dxLane * Math.min(1, dt * laneSnap);
           hamsterGroup.rotation.z = -dxLane * 0.16;
 
-          // Jump / Gravity
-          if (y > 0 || vy > 0) {
-            y += vy * dt;
-            vy -= 36 * dt;
-            if (y <= 0) { y = 0; vy = 0; }
+          // Jump / Gravity OR Jetpack soaring flight!
+          if (jetpackTime > 0) {
+            y += (4.35 - y) * Math.min(1, dt * 5.5);
+            vy = 0; sliding = 0;
+            jetpackGroup.visible = true;
+            // Spawn sky-high bonus steel flasks across the lanes!
+            skyFlaskTimer -= dt;
+            if (skyFlaskTimer <= 0) {
+              skyFlaskTimer = 0.28;
+              const skyLane = Math.floor(Math.random() * 3);
+              const fm = createFlaskBottleMesh();
+              fm.position.set(LANES[skyLane], 4.25, -44);
+              scene.add(fm);
+              flasks.push({ mesh: fm, collected: false });
+            }
+          } else {
+            jetpackGroup.visible = false;
+            if (y > 0 || vy > 0) {
+              y += vy * dt;
+              vy -= 36 * dt;
+              if (y <= 0) { y = 0; vy = 0; }
+            }
           }
           // Slide / Roll squash
           if (sliding > 0) {
@@ -1141,16 +1251,15 @@
           footR.position.z = -footL.position.z;
           shieldBall.visible = shieldTime > 0;
 
-          // Alan chaser animation — authentic Subway Surfers spacing (never covers camera!)
+          // Alan chaser animation — centered right behind the hamster (Subway Surfers spacing!)
           const alanTargetZ = alanDanger > 0 ? 2.55 : 4.9;
           alanGroup.position.z += (alanTargetZ - alanGroup.position.z) * Math.min(1, dt * 6);
-          const sideOffset = alanDanger > 0 ? 0.35 : 0.75;
-          alanGroup.position.x += (hamsterGroup.position.x * 0.85 + sideOffset - alanGroup.position.x) * Math.min(1, dt * 5.2);
+          alanGroup.position.x += (hamsterGroup.position.x - alanGroup.position.x) * Math.min(1, dt * 6.5);
           const aPhase = runTime * 15;
           aLegL.rotation.x = Math.sin(aPhase) * 0.65;
           aLegR.rotation.x = -Math.sin(aPhase) * 0.65;
           aArmL.rotation.x = -Math.sin(aPhase) * 0.65;
-          aArmR.rotation.x = Math.sin(aPhase) * 0.65;
+          aArmRGroup.rotation.x = Math.sin(aPhase) * 0.65;
           alanGroup.position.y = Math.abs(Math.sin(aPhase)) * 0.16;
 
           // Obstacles & Collision
@@ -1161,8 +1270,8 @@
             o.mesh.position.z += (speed + o.speedZ) * dt;
             if (o.kind === "ball") o.mesh.children[0].rotation.x += dt * 9;
 
-            if (!o.hit && Math.abs(o.mesh.position.z) < o.halfZ + 0.35 && Math.abs(o.mesh.position.x - hx) < 0.92) {
-              const overlapY = y < o.h - 0.12 && hTop > o.minY + 0.08;
+            if (!o.hit && jetpackTime <= 0 && landGrace <= 0 && Math.abs(o.mesh.position.z) < o.halfZ + 0.34 && Math.abs(o.mesh.position.x - hx) < 0.86) {
+              const overlapY = y < o.h - 0.10 && hTop > o.minY + 0.06;
               if (overlapY) {
                 o.hit = true;
                 if (shieldTime > 0) {
@@ -1203,6 +1312,7 @@
               const baseGain = doubleTime > 0 ? 2 : 1;
               const bonus = selectedAge === "pazhaya" && Math.random() < 0.25 ? 1 : 0;
               runFlasks += baseGain + bonus;
+              score += 15 * getActiveMult();
               sfx.flask();
               spawnBurst(f.mesh.position.clone(), 0xf472b6);
               scene.remove(f.mesh); flasks.splice(i, 1);
@@ -1220,6 +1330,7 @@
               if (p.kind === "shield") shieldTime = 9;
               if (p.kind === "magnet") magnetTime = 8;
               if (p.kind === "double") doubleTime = 10;
+              if (p.kind === "jetpack") { jetpackTime = 7.5; skyFlaskTimer = 0.1; }
               sfx.powerup();
               spawnBurst(p.mesh.position.clone(), 0x4ade80);
               scene.remove(p.mesh); powerups.splice(i, 1);
@@ -1229,11 +1340,32 @@
           }
 
           updateHUD();
+        } else if (phase === "caught" || phase === "over") {
+          // Alan holds the wriggling hamster up in his right hand right in front of the camera!
+          caughtTimer += dt;
+          if (stumbleShake > 0) stumbleShake = Math.max(0, stumbleShake - dt * 1.6);
+          alanGroup.position.set(0, 0, 1.2);
+          alanGroup.rotation.y = Math.PI; // Turn Alan around to face camera triumphantly!
+          aLegL.rotation.x = 0; aLegR.rotation.x = 0;
+          aArmL.rotation.x = -0.25;
+          // Raise right arm straight out & up holding the hamster!
+          aArmRGroup.rotation.x = -1.95;
+          aArmRGroup.rotation.z = -0.2;
+          // Compute world position of Alan's raised hand & dangle the wriggling hamster from it!
+          alanGroup.updateMatrixWorld(true);
+          const handWorld = new THREE.Vector3();
+          aHand.getWorldPosition(handWorld);
+          hamsterGroup.position.set(handWorld.x, handWorld.y - 0.55, handWorld.z + 0.05);
+          hamsterGroup.scale.set(0.95, 1.05, 0.95);
+          hamsterGroup.rotation.set(0.25, Math.sin(runTime * 16) * 0.35, Math.sin(runTime * 22) * 0.25);
         } else {
-          // Lively idle menu animation
+          // Lively idle menu animation — Alan centered cleanly behind hamster
+          alanGroup.rotation.y = 0;
+          aArmRGroup.rotation.set(0, 0, 0);
+          hamsterGroup.rotation.z = 0;
           hamsterGroup.position.y = Math.abs(Math.sin(runTime * 6)) * 0.16;
           hamsterGroup.rotation.y = Math.sin(runTime * 1.2) * 0.3;
-          alanGroup.position.set(1.25, Math.abs(Math.sin(runTime * 8)) * 0.12, 4.3);
+          alanGroup.position.set(0, Math.abs(Math.sin(runTime * 8)) * 0.12, 4.9);
           aLegL.rotation.x = Math.sin(runTime * 8) * 0.35;
           aLegR.rotation.x = -Math.sin(runTime * 8) * 0.35;
         }
@@ -1246,11 +1378,16 @@
           if (s.life <= 0) { scene.remove(s.mesh); sparks.splice(i, 1); }
         }
 
-        // Pulled-back Subway Surfers chase camera (full view of hamster + Alan + 3 lanes!)
+        // Pulled-back Subway Surfers chase camera (zooms in cleanly on Alan holding the hamster when caught!)
         const sx = stumbleShake > 0 ? (Math.random() - 0.5) * stumbleShake * 1.1 : 0;
         const sy = stumbleShake > 0 ? (Math.random() - 0.5) * stumbleShake * 0.8 : 0;
-        camera.position.set(hamsterGroup.position.x * 0.42 + sx, 5.85 + y * 0.25 + sy, 11.4);
-        camera.lookAt(hamsterGroup.position.x * 0.52, 1.3 + y * 0.14, -10);
+        if (phase === "caught" || phase === "over") {
+          camera.position.set(sx, 2.55 + sy, 5.4);
+          camera.lookAt(0, 2.1, 1.2);
+        } else {
+          camera.position.set(hamsterGroup.position.x * 0.42 + sx, 5.85 + y * 0.25 + sy, 11.4);
+          camera.lookAt(hamsterGroup.position.x * 0.52, 1.3 + y * 0.14, -10);
+        }
 
         renderer.render(scene, camera);
       }
