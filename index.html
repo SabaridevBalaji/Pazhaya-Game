@@ -236,6 +236,48 @@
     }
     .btn-play:active { transform: translateY(3px); border-bottom-width: 3px; }
     .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Missions & Flask Shop inside Start Menu */
+    .meta-panel {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin: 10px 0 14px; text-align: left;
+    }
+    @media (max-width: 560px) { .meta-panel { grid-template-columns: 1fr; } }
+    .meta-box {
+      background: rgba(0,0,0,0.28); border: 1.5px solid rgba(255,224,178,0.18);
+      border-radius: 13px; padding: 9px 11px;
+    }
+    .meta-title {
+      font-size: 9.5px; font-weight: 900; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #fde68a; margin-bottom: 5px;
+    }
+    .mission-item {
+      font-size: 11px; color: #f6e7d4; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .mission-item:last-child { border-bottom: none; }
+    .mission-item span.prog { color: #38bdf8; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .shop-item {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: #f6e7d4; font-weight: 700; padding: 2px 0;
+    }
+    .shop-btn {
+      appearance: none; border: 1.5px solid #f472b6; border-radius: 999px;
+      background: rgba(244,114,182,0.18); color: #fff;
+      font-size: 10px; font-weight: 900; padding: 2px 8px; cursor: pointer;
+    }
+    .shop-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Live floating callout toast (Close Call, Mission Complete!) */
+    .callout {
+      position: fixed; top: 34%; left: 50%; transform: translateX(-50%) scale(0.85);
+      z-index: 14; font-size: 20px; font-weight: 900; color: #fde047;
+      text-shadow: 0 3px 0 #451a03, 0 6px 14px rgba(0,0,0,0.5);
+      opacity: 0; pointer-events: none; transition: opacity 0.16s ease, transform 0.16s ease;
+      white-space: nowrap;
+    }
+    .callout.show { opacity: 1; transform: translateX(-50%) scale(1.06); }
   </style>
 </head>
 <body>
@@ -279,6 +321,7 @@
     <div class="pu-row" id="puRow"></div>
   </div>
 
+  <div class="callout" id="callout">CLOSE CALL! +50</div>
   <div class="swipe-hint" id="swipeHint">Swipe ◀ ▶ lanes &nbsp;·&nbsp; ▲ jump &nbsp;·&nbsp; ▼ roll &nbsp;(or Arrows / WASD)</div>
 
   <!-- Beautiful Start Menu -->
@@ -303,8 +346,19 @@
 
       <div class="stats-row">
         <div class="stat-box"><div class="big" id="menuBest">0m</div><div class="lbl">Best Run</div></div>
-        <div class="stat-box"><div class="big" id="menuTotalFlasks">0</div><div class="lbl">Total Flasks</div></div>
-        <div class="stat-box"><div class="big">3 Lanes</div><div class="lbl">Swipe ◀ ▲ ▼ ▶</div></div>
+        <div class="stat-box"><div class="big" id="menuTotalFlasks">0</div><div class="lbl">Steel Flasks</div></div>
+        <div class="stat-box"><div class="big" id="menuPermMult">x1</div><div class="lbl">Score Mult</div></div>
+      </div>
+
+      <div class="meta-panel">
+        <div class="meta-box">
+          <div class="meta-title">Active Missions (+Mult!)</div>
+          <div id="missionList"></div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-title">Flask Upgrades Shop</div>
+          <div id="shopList"></div>
+        </div>
       </div>
 
       <button class="btn-play" id="btnPlay">Run From Alan!</button>
@@ -377,17 +431,112 @@
       let selectedSkin = SKINS[1];
       let selectedAge = "puthiya"; // 'puthiya' | 'pazhaya'
 
-      // Persistence
-      const getNum = (k) => { try { return Number(localStorage.getItem(k) || 0); } catch { return 0; } };
+      // Persistence: Best, Flask Bank, Permanent Multiplier, Missions & Upgrades!
+      const getNum = (k, def = 0) => { try { const v = localStorage.getItem(k); return v === null ? def : Number(v); } catch { return def; } };
       const setNum = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
       let bestDist = getNum("pazhaya_run_best");
       let totalFlasksBank = getNum("pazhaya_run_flasks");
+      let permMult = getNum("pazhaya_perm_mult", 1);
+      let missions = (() => {
+        try {
+          const raw = localStorage.getItem("pazhaya_missions");
+          if (raw) return JSON.parse(raw);
+        } catch {}
+        return [
+          { id: "flasks", label: "Grab 25 Steel Flasks", goal: 25, prog: 0, reward: 20 },
+          { id: "jumps", label: "Jump 10 Obstacles", goal: 10, prog: 0, reward: 15 },
+          { id: "dist", label: "Run 180m in a Single Run", goal: 180, prog: 0, reward: 25 }
+        ];
+      })();
+      let upgrades = (() => {
+        try {
+          const raw = localStorage.getItem("pazhaya_upgrades");
+          if (raw) return JSON.parse(raw);
+        } catch {}
+        return { jetpack: 0, magnet: 0, shield: 0, double: 0 };
+      })();
 
-      function updateMenuStats() {
+      function saveMeta() {
+        try {
+          localStorage.setItem("pazhaya_missions", JSON.stringify(missions));
+          localStorage.setItem("pazhaya_upgrades", JSON.stringify(upgrades));
+          localStorage.setItem("pazhaya_perm_mult", String(permMult));
+        } catch {}
+      }
+
+      function showCallout(text) {
+        const el = document.getElementById("callout");
+        el.textContent = text;
+        el.classList.add("show");
+        clearTimeout(showCallout._t);
+        showCallout._t = setTimeout(() => el.classList.remove("show"), 950);
+      }
+
+      function advanceMission(id, amount, absolute = false) {
+        let completedAny = false;
+        missions.forEach((m) => {
+          if (m.id !== id) return;
+          m.prog = absolute ? Math.max(m.prog, amount) : m.prog + amount;
+          if (m.prog >= m.goal) {
+            totalFlasksBank += m.reward;
+            setNum("pazhaya_run_flasks", totalFlasksBank);
+            permMult = Math.min(10, permMult + 1);
+            m.goal = Math.round(m.goal * 1.45);
+            m.prog = 0;
+            m.reward += 10;
+            if (id === "flasks") m.label = `Grab ${m.goal} Steel Flasks`;
+            if (id === "jumps") m.label = `Jump ${m.goal} Obstacles`;
+            if (id === "dist") m.label = `Run ${m.goal}m in One Run`;
+            completedAny = true;
+            showCallout(`MISSION DONE! +${m.reward - 10} Flasks & x${permMult}!`);
+            sfx.powerup();
+          }
+        });
+        if (completedAny) saveMeta();
+      }
+
+      function renderMetaUI() {
         document.getElementById("menuBest").textContent = Math.floor(bestDist) + "m";
         document.getElementById("menuTotalFlasks").textContent = Math.floor(totalFlasksBank);
+        document.getElementById("menuPermMult").textContent = "x" + permMult;
+
+        const ml = document.getElementById("missionList");
+        ml.innerHTML = "";
+        missions.forEach((m) => {
+          const row = document.createElement("div");
+          row.className = "mission-item";
+          row.innerHTML = `<span>${m.label}</span><span class="prog">${Math.min(m.goal, Math.floor(m.prog))}/${m.goal}</span>`;
+          ml.appendChild(row);
+        });
+
+        const sl = document.getElementById("shopList");
+        sl.innerHTML = "";
+        [["jetpack", "Jetpack"], ["magnet", "Magnet"], ["shield", "Shield"], ["double", "2× Mult"]].forEach(([key, label]) => {
+          const lv = upgrades[key] || 0;
+          const cost = 15 + lv * 15;
+          const row = document.createElement("div");
+          row.className = "shop-item";
+          const btn = document.createElement("button");
+          btn.className = "shop-btn";
+          btn.disabled = totalFlasksBank < cost || lv >= 5;
+          btn.textContent = lv >= 5 ? "MAX" : `${cost} Flasks`;
+          btn.addEventListener("click", () => {
+            if (totalFlasksBank < cost || lv >= 5) return;
+            totalFlasksBank -= cost;
+            upgrades[key] = lv + 1;
+            setNum("pazhaya_run_flasks", totalFlasksBank);
+            saveMeta();
+            sfx.powerup();
+            renderMetaUI();
+          });
+          row.innerHTML = `<span>${label} Lv.${lv}</span>`;
+          row.appendChild(btn);
+          sl.appendChild(row);
+        });
       }
-      updateMenuStats();
+
+      function updateMenuStats() { renderMetaUI(); }
+      renderMetaUI();
 
       // Web Audio SFX (zero external audio files!)
       const sfx = {
@@ -461,9 +610,9 @@
       };
 
       // ======== THREE.JS SCENE ========
-      const LANE_W = 2.45;
+      const LANE_W = 2.65;
       const LANES = [-LANE_W, 0, LANE_W];
-      const HALL_W = 9.4;
+      const HALL_W = 14.4;
 
       const canvas = document.getElementById("gameCanvas");
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -476,7 +625,7 @@
       scene.background = new THREE.Color(0xf2dec0);
       scene.fog = new THREE.Fog(0xf2dec0, 24, 68);
 
-      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 100);
+      const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.1, 110);
 
       // Warm sunlit house lighting
       scene.add(new THREE.HemisphereLight(0xfff8e6, 0x8a5d36, 0.95));
@@ -615,28 +764,36 @@
         g.add(rug);
 
         [-1, 1].forEach((side) => {
-          const wall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.2, SEG_LEN), wallMat);
-          wall.position.set(side * (HALL_W / 2 + 0.3), 3.1, 0); wall.receiveShadow = true; g.add(wall);
-          const base = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.4, SEG_LEN), baseMat);
-          base.position.set(side * (HALL_W / 2 + 0.28), 0.7, 0); g.add(base);
+          // Elevated grand 2-story house walls (keeps Jetpack soaring inside the house!)
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(0.65, 11.4, SEG_LEN), wallMat);
+          wall.position.set(side * (HALL_W / 2 + 0.32), 5.7, 0); wall.receiveShadow = true; g.add(wall);
+          const base = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.8, SEG_LEN), baseMat);
+          base.position.set(side * (HALL_W / 2 + 0.30), 0.9, 0); g.add(base);
+          // Upper-floor balcony molding rail for grand 2-story elevation feel!
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.38, SEG_LEN), baseMat);
+          rail.position.set(side * (HALL_W / 2 + 0.24), 5.6, 0); g.add(rail);
           if (side === -1) {
-            const win = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.2), winMat);
-            win.rotation.y = Math.PI / 2; win.position.set(-HALL_W / 2 + 0.03, 3.3, 0); g.add(win);
+            const win = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.5), winMat);
+            win.rotation.y = Math.PI / 2; win.position.set(-HALL_W / 2 + 0.03, 3.6, 0); g.add(win);
+            const winUp = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.3), winMat);
+            winUp.rotation.y = Math.PI / 2; winUp.position.set(-HALL_W / 2 + 0.03, 8.2, 0); g.add(winUp);
           } else {
-            // Potted corner accent on right wall
             const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.2, 0.42, 10), new THREE.MeshStandardMaterial({ color: 0xc25e36 }));
             pot.position.set(HALL_W / 2 - 0.45, 0.21, 0);
             const bush = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 8), new THREE.MeshStandardMaterial({ color: 0x2f914e }));
             bush.position.set(HALL_W / 2 - 0.45, 0.65, 0);
             g.add(pot, bush);
+            const winUpR = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.1), winMat);
+            winUpR.rotation.y = -Math.PI / 2; winUpR.position.set(HALL_W / 2 - 0.03, 8.2, 0); g.add(winUpR);
           }
         });
 
-        const pillarGeo = new THREE.BoxGeometry(0.55, 3.7, 0.75);
-        const pL = new THREE.Mesh(pillarGeo, archMat); pL.position.set(-HALL_W / 2 + 0.2, 1.85, -SEG_LEN / 2);
-        const pR = new THREE.Mesh(pillarGeo, archMat); pR.position.set(HALL_W / 2 - 0.2, 1.85, -SEG_LEN / 2);
-        const arch = new THREE.Mesh(new THREE.TorusGeometry(HALL_W / 2 - 0.2, 0.34, 10, 28, Math.PI), archMat);
-        arch.position.set(0, 3.6, -SEG_LEN / 2);
+        // Elevated tall arched dark wooden doorway framing the 2-story hall!
+        const pillarGeo = new THREE.BoxGeometry(0.6, 6.2, 0.8);
+        const pL = new THREE.Mesh(pillarGeo, archMat); pL.position.set(-HALL_W / 2 + 0.2, 3.1, -SEG_LEN / 2);
+        const pR = new THREE.Mesh(pillarGeo, archMat); pR.position.set(HALL_W / 2 - 0.2, 3.1, -SEG_LEN / 2);
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(HALL_W / 2 - 0.2, 0.42, 10, 28, Math.PI), archMat);
+        arch.position.set(0, 6.1, -SEG_LEN / 2);
         g.add(pL, pR, arch);
 
         applyZoneToSegment(g, zoneIdx);
@@ -750,13 +907,14 @@
       headSphere.scale.set(0.96, 1.04, 0.94);
       headSphere.castShadow = true;
 
-      // Full 3D dark hair cap & top wave
+      // Full 3D dark hair cap with clean visible forehead & hairline above eyebrows!
       const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1412, roughness: 0.9 });
-      const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.48, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-      hairBack.position.set(0, 0.08, 0.02);
-      const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), hairMat);
-      hairTop.scale.set(1.05, 0.45, 0.95);
-      hairTop.position.set(0, 0.4, -0.02);
+      const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.475, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat);
+      hairBack.position.set(0, 0.14, 0.08);
+      hairBack.rotation.x = 0.28; // Tilt back so Alan's forehead & hairline clearly show!
+      const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.39, 14, 10), hairMat);
+      hairTop.scale.set(1.06, 0.36, 0.92);
+      hairTop.position.set(0, 0.44, 0.04);
 
       // 3D ears
       const earGeoA = new THREE.SphereGeometry(0.11, 10, 8);
@@ -1040,13 +1198,13 @@
         clearEntities();
         lane = 1; targetX = 0; y = 0; vy = 0; sliding = 0; caughtTimer = 0;
         speed = selectedAge === "puthiya" ? 18.2 : 17.0;
-        dist = 0; score = 0; baseMult = 1; runFlasks = 0; alanDanger = 0; runTime = 0;
+        dist = 0; score = 0; baseMult = permMult; runFlasks = 0; alanDanger = 0; runTime = 0;
         shieldTime = 0; magnetTime = 0; doubleTime = 0; jetpackTime = 0; landGrace = 0; skyFlaskTimer = 0; stumbleShake = 0;
         jetpackGroup.visible = false; magnetRing.visible = false;
         hamsterGroup.position.set(0, 0, 0);
         hamsterGroup.rotation.set(0, 0, 0);
         hamsterGroup.scale.set(1, 1, 1);
-        alanGroup.position.set(0, 0, 4.9);
+        alanGroup.position.set(0, 0, 14.5); // Tucked behind camera until you stumble (true Subway Surfers!)
         alanGroup.rotation.set(0, 0, 0);
         aArmRGroup.rotation.set(0, 0, 0);
         nextSpawnZ = -22;
@@ -1107,6 +1265,7 @@
         if (y <= 0.06) {
           vy = selectedAge === "puthiya" ? 13.8 : 13.0;
           sliding = 0;
+          advanceMission("jumps", 1, false);
           sfx.jump();
         }
       }
@@ -1221,7 +1380,8 @@
         if (phase === "playing") {
           speed = Math.min(34, speed + dt * 0.24);
           dist += speed * dt * 0.65;
-          baseMult = Math.min(8, 1 + Math.floor(dist / 120));
+          baseMult = Math.min(12, permMult + Math.floor(dist / 160));
+          advanceMission("dist", Math.floor(dist), true);
           score += speed * dt * 1.4 * getActiveMult();
           magnetRing.visible = magnetTime > 0;
           if (magnetTime > 0) magnetRing.rotation.z += dt * 4;
@@ -1301,10 +1461,11 @@
           footR.position.z = -footL.position.z;
           shieldBall.visible = shieldTime > 0;
 
-          // Alan chaser animation — centered right behind the hamster (Subway Surfers spacing!)
-          const alanTargetZ = alanDanger > 0 ? 2.55 : 4.9;
-          alanGroup.position.z += (alanTargetZ - alanGroup.position.z) * Math.min(1, dt * 6);
+          // Authentic Subway Surfers chase: Alan stays OUT OF SIGHT behind camera until you stumble!
+          const alanTargetZ = alanDanger > 0 ? 3.2 : 14.8;
+          alanGroup.position.z += (alanTargetZ - alanGroup.position.z) * Math.min(1, dt * 6.5);
           alanGroup.position.x += (hamsterGroup.position.x - alanGroup.position.x) * Math.min(1, dt * 6.5);
+          alanGroup.visible = alanGroup.position.z < 11.2;
           const aPhase = runTime * 15;
           aLegL.rotation.x = Math.sin(aPhase) * 0.65;
           aLegR.rotation.x = -Math.sin(aPhase) * 0.65;
@@ -1344,6 +1505,13 @@
                 }
               }
             }
+            // Subway Surfers Close-Call adrenaline bonus when narrowly passing an obstacle!
+            if (!o.hit && !o.nearMiss && o.mesh.position.z > 0.6 && o.mesh.position.z < 1.8 && Math.abs(o.mesh.position.x - hx) < 2.65) {
+              o.nearMiss = true;
+              const bonusPts = 50 * getActiveMult();
+              score += bonusPts;
+              showCallout(`CLOSE CALL! +${bonusPts}`);
+            }
             if (o.mesh.position.z > 11) { scene.remove(o.mesh); obstacles.splice(i, 1); }
           }
 
@@ -1362,6 +1530,7 @@
               const baseGain = doubleTime > 0 ? 2 : 1;
               const bonus = selectedAge === "pazhaya" && Math.random() < 0.25 ? 1 : 0;
               runFlasks += baseGain + bonus;
+              advanceMission("flasks", baseGain + bonus, false);
               score += 15 * getActiveMult();
               sfx.flask();
               spawnBurst(f.mesh.position.clone(), 0xf472b6);
@@ -1377,10 +1546,10 @@
             p.mesh.position.z += speed * dt;
             p.mesh.rotation.y += dt * 3.5;
             if (Math.hypot(p.mesh.position.x - hx, p.mesh.position.z) < 1.25) {
-              if (p.kind === "shield") shieldTime = 9;
-              if (p.kind === "magnet") magnetTime = 8;
-              if (p.kind === "double") doubleTime = 10;
-              if (p.kind === "jetpack") { jetpackTime = 7.5; skyFlaskTimer = 0.1; }
+              if (p.kind === "shield") shieldTime = 9 + (upgrades.shield || 0) * 1.5;
+              if (p.kind === "magnet") magnetTime = 8 + (upgrades.magnet || 0) * 1.5;
+              if (p.kind === "double") doubleTime = 10 + (upgrades.double || 0) * 1.5;
+              if (p.kind === "jetpack") { jetpackTime = 7.5 + (upgrades.jetpack || 0) * 1.5; skyFlaskTimer = 0.1; }
               sfx.powerup();
               spawnBurst(p.mesh.position.clone(), 0x4ade80);
               scene.remove(p.mesh); powerups.splice(i, 1);
@@ -1391,6 +1560,7 @@
 
           updateHUD();
         } else if (phase === "caught" || phase === "over") {
+          alanGroup.visible = true;
           // Alan holds the wriggling hamster up in his right hand right in front of the camera!
           caughtTimer += dt;
           if (stumbleShake > 0) stumbleShake = Math.max(0, stumbleShake - dt * 1.6);
@@ -1409,7 +1579,8 @@
           hamsterGroup.scale.set(0.95, 1.05, 0.95);
           hamsterGroup.rotation.set(0.25, Math.sin(runTime * 16) * 0.35, Math.sin(runTime * 22) * 0.25);
         } else {
-          // Lively idle menu animation — Alan centered cleanly behind hamster
+          // Lively idle menu animation — Alan stands behind hamster in the wide hall
+          alanGroup.visible = true;
           alanGroup.rotation.y = 0;
           aArmRGroup.rotation.set(0, 0, 0);
           hamsterGroup.rotation.z = 0;
@@ -1435,8 +1606,8 @@
           camera.position.set(sx, 2.55 + sy, 5.4);
           camera.lookAt(0, 2.1, 1.2);
         } else {
-          camera.position.set(hamsterGroup.position.x * 0.42 + sx, 5.85 + y * 0.25 + sy, 11.4);
-          camera.lookAt(hamsterGroup.position.x * 0.52, 1.3 + y * 0.14, -10);
+          camera.position.set(hamsterGroup.position.x * 0.36 + sx, 6.2 + y * 0.25 + sy, 11.6);
+          camera.lookAt(hamsterGroup.position.x * 0.45, 1.4 + y * 0.14, -12);
         }
 
         renderer.render(scene, camera);
