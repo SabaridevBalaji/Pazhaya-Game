@@ -763,16 +763,41 @@
       const earLA = new THREE.Mesh(earGeoA, skinMat); earLA.position.set(-0.44, 0, 0);
       const earRA = new THREE.Mesh(earGeoA, skinMat); earRA.position.set(0.44, 0, 0);
 
-      // 3D black-rimmed glasses (iconic from Alan's photo!)
-      const frameMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 });
-      const lensMat = new THREE.MeshBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.25 });
-      const rimL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.06), frameMat); rimL.position.set(-0.17, 0.04, -0.43);
-      const rimR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.06), frameMat); rimR.position.set(0.17, 0.04, -0.43);
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.05), frameMat); bridge.position.set(0, 0.06, -0.44);
-      const lensL = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.14), lensMat); lensL.position.set(-0.17, 0.04, -0.47);
-      const lensR = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.14), lensMat); lensR.position.set(0.17, 0.04, -0.47);
+      // 3D black-rimmed glasses, 3D nose, furrowed brows, eyes & mouth (matching Alan's photo, zero clipping!)
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f0f12, roughness: 0.35 });
+      const lensMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+      const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
 
-      // Small curved photo badge mapped neatly on the front face (when facing away/toward camera)
+      // Glasses frames (pushed clearly outside head sphere at z = -0.49!)
+      const rimTopL = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.04, 0.06), frameMat); rimTopL.position.set(-0.17, 0.14, -0.49);
+      const rimBotL = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.04, 0.06), frameMat); rimBotL.position.set(-0.17, -0.05, -0.49);
+      const rimSideLL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.06), frameMat); rimSideLL.position.set(-0.29, 0.045, -0.49);
+      const rimSideLR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.06), frameMat); rimSideLR.position.set(-0.05, 0.045, -0.49);
+
+      const rimTopR = rimTopL.clone(); rimTopR.position.x = 0.17;
+      const rimBotR = rimBotL.clone(); rimBotR.position.x = 0.17;
+      const rimSideRL = rimSideLL.clone(); rimSideRL.position.x = 0.05;
+      const rimSideRR = rimSideLR.clone(); rimSideRR.position.x = 0.29;
+
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.04, 0.05), frameMat); bridge.position.set(0, 0.09, -0.49);
+      const templeL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.44), frameMat); templeL.position.set(-0.34, 0.09, -0.28);
+      const templeR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.44), frameMat); templeR.position.set(0.34, 0.09, -0.28);
+      const lensL = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.16), lensMat); lensL.position.set(-0.17, 0.045, -0.485);
+      const lensR = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.16), lensMat); lensR.position.set(0.17, 0.045, -0.485);
+
+      // Sculpted 3D eyes, angry brows, nose & teeth mouth right in front of the sphere
+      const eyeWL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), eyeWhiteMat); eyeWL.position.set(-0.17, 0.04, -0.42);
+      const eyeWR = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), eyeWhiteMat); eyeWR.position.set(0.17, 0.04, -0.42);
+      const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), pupilMat); pupilL.position.set(-0.17, 0.03, -0.47);
+      const pupilR = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), pupilMat); pupilR.position.set(0.17, 0.03, -0.47);
+      const browL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.05), hairMat); browL.position.set(-0.17, 0.18, -0.44); browL.rotation.z = -0.3;
+      const browR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.05), hairMat); browR.position.set(0.17, 0.18, -0.44); browR.rotation.z = 0.3;
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), skinMat); nose.scale.set(0.85, 0.9, 1.25); nose.position.set(0, -0.05, -0.46);
+      const mouthBg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.05), new THREE.MeshBasicMaterial({ color: 0x3b1212 })); mouthBg.position.set(0, -0.21, -0.43);
+      const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.04, 0.055), eyeWhiteMat); teeth.position.set(0, -0.195, -0.435);
+
+      // Clean circular real-photo emblem on his chest jersey too so you always recognize Alan!
       function makeAlanFaceTex(img) {
         const c = document.createElement("canvas"); c.width = 192; c.height = 192;
         const g = c.getContext("2d");
@@ -782,17 +807,22 @@
         return new THREE.CanvasTexture(c);
       }
       const faceMatA = new THREE.MeshBasicMaterial({ map: makeAlanFaceTex(null), transparent: true });
-      const faceDisc = new THREE.Mesh(new THREE.CircleGeometry(0.38, 20), faceMatA);
-      faceDisc.position.set(0, 0.01, -0.435);
-      faceDisc.rotation.y = Math.PI;
+      const jerseyPhoto = new THREE.Mesh(new THREE.CircleGeometry(0.26, 18), faceMatA);
+      jerseyPhoto.position.set(0, 1.62, -0.33);
+      jerseyPhoto.rotation.y = Math.PI;
       refreshAlanHead = () => { faceMatA.map = makeAlanFaceTex(portraitImg); faceMatA.needsUpdate = true; };
 
-      // Slight neck connector
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 10), skinMat);
       neck.position.y = -0.46;
 
-      alanHeadGroup.add(neck, headSphere, hairBack, hairTop, earLA, earRA, rimL, rimR, bridge, lensL, lensR, faceDisc);
-      alanGroup.add(aLegL, aLegR, aTorso, aArmL, aArmRGroup, alanHeadGroup);
+      alanHeadGroup.add(
+        neck, headSphere, hairBack, hairTop, earLA, earRA,
+        rimTopL, rimBotL, rimSideLL, rimSideLR,
+        rimTopR, rimBotR, rimSideRL, rimSideRR,
+        bridge, templeL, templeR, lensL, lensR,
+        eyeWL, eyeWR, pupilL, pupilR, browL, browR, nose, mouthBg, teeth
+      );
+      alanGroup.add(aLegL, aLegR, aTorso, jerseyPhoto, aArmL, aArmRGroup, alanHeadGroup);
       alanGroup.position.set(0, 0, 4.9);
       alanGroup.scale.setScalar(0.82); // Clean Subway Surfers inspector proportions!
       scene.add(alanGroup);
@@ -871,6 +901,24 @@
         return { kind, lane, mesh: g, h, minY, halfZ: kind === "sofa" ? 1.2 : 0.62, speedZ, hit: false };
       }
 
+      function makePowerupLabelTex(text, bg, fg) {
+        const c = document.createElement("canvas"); c.width = 192; c.height = 56;
+        const g = c.getContext("2d");
+        g.fillStyle = bg; g.strokeStyle = "#ffffff"; g.lineWidth = 5;
+        g.beginPath(); g.roundRect ? g.roundRect(6, 6, 180, 44, 22) : g.rect(6, 6, 180, 44);
+        g.fill(); g.stroke();
+        g.fillStyle = fg; g.font = "900 24px system-ui, sans-serif";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(text, 96, 29);
+        return new THREE.CanvasTexture(c);
+      }
+      const puLabels = {
+        shield: makePowerupLabelTex("SHIELD", "#0284c7", "#ffffff"),
+        magnet: makePowerupLabelTex("MAGNET", "#db2777", "#ffffff"),
+        double: makePowerupLabelTex("2× MULT", "#eab308", "#1f1204"),
+        jetpack: makePowerupLabelTex("JETPACK", "#ea580c", "#ffffff")
+      };
+
       function createPowerupMesh(kind) {
         const g = new THREE.Group();
         const col = kind === "shield" ? 0x38bdf8 : kind === "magnet" ? 0xf472b6 : kind === "jetpack" ? 0xf97316 : 0xfbbf24;
@@ -883,7 +931,9 @@
         orb.position.y = 0.9;
         const halo = new THREE.Mesh(new THREE.RingGeometry(0.56, 0.66, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
         halo.position.y = 0.9;
-        g.add(orb, halo);
+        const lbl = new THREE.Sprite(new THREE.SpriteMaterial({ map: puLabels[kind], depthTest: false }));
+        lbl.scale.set(1.45, 0.42, 1); lbl.position.y = 1.72;
+        g.add(orb, halo, lbl);
         return g;
       }
 
