@@ -365,6 +365,7 @@
         <div class="stat-box"><div class="big" id="menuTotalFlasks">0</div><div class="lbl">Bottles</div></div>
         <div class="stat-box"><div class="big" id="menuPermMult">x1</div><div class="lbl">Score Mult</div></div>
       </div>
+      <div style="font-size:10.5px; color:#fca5a5; font-weight:800; margin:-8px 0 8px;">Alan's Record: <span id="alanBodyCount">54</span> Hamsters Caught</div>
 
       <div class="meta-panel">
         <div class="meta-box">
@@ -452,6 +453,7 @@
       const setNum = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
       let bestDist = getNum("pazhaya_run_best");
       let totalFlasksBank = getNum("pazhaya_run_flasks");
+      let alanCaughtCount = getNum("pazhaya_alan_caught", 54);
       let permMult = getNum("pazhaya_perm_mult", 1);
       let missions = (() => {
         try {
@@ -515,6 +517,8 @@
         document.getElementById("menuBest").textContent = Math.floor(bestDist) + "m";
         document.getElementById("menuTotalFlasks").textContent = Math.floor(totalFlasksBank);
         document.getElementById("menuPermMult").textContent = "x" + permMult;
+        const bc = document.getElementById("alanBodyCount");
+        if (bc) bc.textContent = alanCaughtCount;
 
         const ml = document.getElementById("missionList");
         ml.innerHTML = "";
@@ -757,14 +761,86 @@
         seg.userData.archMat.color.setHex(z.arch);
       }
 
+      // Rich textured plaster wall, woven runner rug, and marbled deck/woodgrain bump depth!
+      function makeWallTex() {
+        const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+        const g = c.getContext("2d");
+        g.fillStyle = "#e8e0d2"; g.fillRect(0, 0, 512, 512);
+        // Vertical architectural paneling + soft bevel shadow lines
+        for (let x = 0; x < 512; x += 64) {
+          g.fillStyle = "rgba(0,0,0,0.06)"; g.fillRect(x, 0, 4, 512);
+          g.fillStyle = "rgba(255,255,255,0.12)"; g.fillRect(x + 4, 0, 4, 512);
+        }
+        // Subtle stucco plaster speckles for real surface depth
+        for (let i = 0; i < 2200; i++) {
+          const px = Math.random() * 512, py = Math.random() * 512;
+          g.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.045)" : "rgba(255,255,255,0.08)";
+          g.fillRect(px, py, 2 + Math.random() * 3, 2 + Math.random() * 2);
+        }
+        // Soft vertical AO darkening toward bottom
+        const ao = g.createLinearGradient(0, 0, 0, 512);
+        ao.addColorStop(0, "rgba(0,0,0,0.10)");
+        ao.addColorStop(0.5, "rgba(255,255,255,0.04)");
+        ao.addColorStop(1, "rgba(0,0,0,0.22)");
+        g.fillStyle = ao; g.fillRect(0, 0, 512, 512);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 2);
+        return tex;
+      }
+
+      function makeRugTex() {
+        const c = document.createElement("canvas"); c.width = 256; c.height = 512;
+        const g = c.getContext("2d");
+        g.fillStyle = "#c8b5a0"; g.fillRect(0, 0, 256, 512);
+        // Woven carpet crosshatch grain
+        for (let y = 0; y < 512; y += 4) {
+          g.fillStyle = y % 8 === 0 ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.08)";
+          g.fillRect(0, y, 256, 2);
+        }
+        // Ornamental border stripes
+        g.strokeStyle = "#f5e3c2"; g.lineWidth = 10; g.strokeRect(18, 12, 220, 488);
+        g.strokeStyle = "rgba(0,0,0,0.22)"; g.lineWidth = 5; g.strokeRect(34, 24, 188, 464);
+        // Repeating diamond motif down center
+        for (let y = 64; y < 480; y += 96) {
+          g.beginPath(); g.moveTo(128, y - 34); g.lineTo(176, y); g.lineTo(128, y + 34); g.lineTo(80, y); g.closePath();
+          g.strokeStyle = "rgba(255,242,210,0.45)"; g.lineWidth = 5; g.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function makeDeckTex() {
+        const c = document.createElement("canvas"); c.width = 256; c.height = 512;
+        const g = c.getContext("2d");
+        g.fillStyle = "#dce3ea"; g.fillRect(0, 0, 256, 512);
+        // Subtle marbled stone veins for realistic countertop depth
+        for (let i = 0; i < 42; i++) {
+          g.strokeStyle = i % 3 === 0 ? "rgba(70,85,105,0.16)" : "rgba(255,255,255,0.28)";
+          g.lineWidth = 1.5 + Math.random() * 2.5;
+          g.beginPath();
+          let vx = Math.random() * 256, vy = Math.random() * 512;
+          g.moveTo(vx, vy);
+          for (let s = 0; s < 5; s++) { vx += (Math.random() - 0.5) * 70; vy += 35; g.lineTo(vx, vy); }
+          g.stroke();
+        }
+        g.strokeStyle = "rgba(30,41,59,0.22)"; g.lineWidth = 6;
+        for (let y = 0; y < 512; y += 128) g.strokeRect(4, y + 4, 248, 120);
+        return new THREE.CanvasTexture(c);
+      }
+
+      const wallDetailTex = makeWallTex();
+      const rugDetailTex = makeRugTex();
+      const deckDetailTex = makeDeckTex();
+
       function createHallSegment(z, zoneIdx) {
         const g = new THREE.Group();
-        const wallMat = new THREE.MeshStandardMaterial({ color: 0xf4e3c6, roughness: 0.9 });
-        const baseMat = new THREE.MeshStandardMaterial({ color: 0x9e6a3e, roughness: 0.72 });
-        const rugMat = new THREE.MeshStandardMaterial({ color: 0x8d3d35, roughness: 0.92 });
+        const wallMat = new THREE.MeshStandardMaterial({ map: wallDetailTex, color: 0xf4e3c6, roughness: 0.92 });
+        const baseMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9e6a3e, roughness: 0.72 });
+        const rugMat = new THREE.MeshStandardMaterial({ map: rugDetailTex, color: 0x8d3d35, roughness: 0.96 });
         const floorMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xffffff, roughness: 0.58 });
         const winMat = new THREE.MeshBasicMaterial({ color: 0xfff8d6 });
-        const archMat = new THREE.MeshStandardMaterial({ color: 0x5c361a, roughness: 0.62 });
+        const archMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x5c361a, roughness: 0.62 });
         g.userData = { wallMat, baseMat, rugMat, floorMat, winMat, archMat };
 
         const floor = new THREE.Mesh(new THREE.BoxGeometry(HALL_W, 0.5, SEG_LEN), floorMat);
@@ -1107,9 +1183,9 @@
           return { kind, lane, mesh: g, h: 2.08, minY: 0, halfZ: 2.7, speedZ: 0, hit: false, walkable: true };
         } else if (kind === "deck") {
           // Long elevated countertop/sofa rooftop you run ON TOP OF (like a Subway Surfers train!)
-          const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.0, 12.6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 }));
+          const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.0, 12.6), new THREE.MeshStandardMaterial({ map: wallDetailTex, color: 0x475569, roughness: 0.72 }));
           body.position.y = 1.0; body.castShadow = true; body.receiveShadow = true;
-          const top = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.16, 12.7), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+          const top = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.16, 12.7), new THREE.MeshStandardMaterial({ map: deckDetailTex, color: 0xffffff, roughness: 0.36 }));
           top.position.y = 2.04; top.receiveShadow = true;
           const accent = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.18, 12.7), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
           accent.position.y = 1.7;
@@ -1395,6 +1471,8 @@
         if (dist > bestDist) { bestDist = Math.floor(dist); setNum("pazhaya_run_best", bestDist); }
         totalFlasksBank += runFlasks;
         setNum("pazhaya_run_flasks", totalFlasksBank);
+        alanCaughtCount += 1;
+        setNum("pazhaya_alan_caught", alanCaughtCount);
         updateMenuStats();
         document.getElementById("dangerPill").classList.remove("show");
         setTimeout(() => {
@@ -1765,7 +1843,8 @@
                   return;
                 } else {
                   alanDanger = 4.6;
-                  stumbleShake = 0.38;
+                  stumbleShake = 0.42;
+                  showCallout("STUMBLED! ALAN IS CLOSE!", 1200);
                   sfx.stumble();
                 }
               }
