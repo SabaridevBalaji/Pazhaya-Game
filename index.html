@@ -84,29 +84,32 @@
     }
     .ss-icon-btn:active { transform: translateY(2px); border-bottom-width: 3px; }
 
-    .ss-score-row { display: flex; align-items: center; gap: 6px; transform: skewX(-10deg); }
+    .ss-score-row { display: flex; align-items: stretch; gap: 6px; transform: skewX(-10deg); }
     .ss-mult-star {
       background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
       border: 2.5px solid #ffffff; color: #291303;
-      font-weight: 900; font-size: 15px; padding: 3px 10px; border-radius: 10px;
+      font-weight: 900; font-size: 15px; padding: 0 11px; border-radius: 11px;
+      display: inline-flex; align-items: center; justify-content: center; line-height: 1;
       box-shadow: 0 4px 0 rgba(0,0,0,0.45);
     }
     .ss-score-pill {
-      background: rgba(15, 23, 42, 0.72);
-      border: 2.5px solid rgba(255,255,255,0.88);
-      border-radius: 12px; padding: 3px 14px; min-width: 112px; text-align: right;
+      background: rgba(15, 23, 42, 0.78);
+      border: 2.5px solid rgba(255,255,255,0.9);
+      border-radius: 11px; padding: 5px 14px; min-width: 108px;
+      display: inline-flex; align-items: center; justify-content: flex-end;
       box-shadow: 0 4px 0 rgba(0,0,0,0.42);
     }
-    .ss-score-pill b { font-size: 24px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0f172a; line-height: 1.05; }
+    .ss-score-pill b { font-size: 22px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0f172a; line-height: 1; }
     .ss-bottle-pill {
-      transform: skewX(-10deg); display: inline-flex; align-items: center; gap: 7px;
-      background: rgba(15, 23, 42, 0.72); border: 2px solid rgba(255,255,255,0.85);
-      border-radius: 999px; padding: 3px 12px 3px 7px; box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+      transform: skewX(-10deg); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.78); border: 2.5px solid rgba(255,255,255,0.88);
+      border-radius: 999px; padding: 4px 13px 4px 9px; min-width: 72px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.4);
     }
-    .ss-bottle-pill b { font-size: 15px; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; }
+    .ss-bottle-pill b { font-size: 15px; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; line-height: 1; }
 
     .flask-icon {
-      width: 15px; height: 22px; border-radius: 4px 4px 5px 5px;
+      width: 14px; height: 20px; border-radius: 4px 4px 5px 5px; margin-top: 3px;
       background: linear-gradient(180deg, #f472b6 0%, #a855f7 48%, #38bdf8 100%);
       border: 2px solid #fff; position: relative; flex-shrink: 0;
     }
@@ -118,7 +121,7 @@
     .ss-home {
       position: fixed; inset: 0; z-index: 20;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+      padding: max(68px, calc(env(safe-area-inset-top) + 58px)) 16px max(24px, env(safe-area-inset-bottom));
       pointer-events: none;
     }
     .ss-home.hidden { display: none; }
@@ -140,23 +143,25 @@
       box-shadow: 0 4px 0 rgba(15,23,42,0.7);
     }
 
-    .ss-bottom-bar { width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
+    .ss-bottom-bar { width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: auto; }
     .ss-play-btn {
-      appearance: none; width: min(300px, 82%);
+      appearance: none; width: min(312px, 84%); min-height: 58px;
+      display: inline-flex; align-items: center; justify-content: center; line-height: 1;
       background: linear-gradient(180deg, #86efac 0%, #22c55e 45%, #15803d 100%);
       border: 4px solid #ffffff; border-bottom-width: 7px; border-radius: 20px;
-      padding: 14px 32px; color: #ffffff; font-size: 25px; font-weight: 900;
+      padding: 12px 32px; color: #ffffff; font-size: 24px; font-weight: 900;
       letter-spacing: 0.04em; text-transform: uppercase;
       transform: skewX(-8deg); text-shadow: 0 3px 0 #14532d;
       box-shadow: 0 7px 0 #14532d, 0 14px 26px rgba(0,0,0,0.45); cursor: pointer;
     }
     .ss-play-btn:active { transform: skewX(-8deg) translateY(3px); border-bottom-width: 4px; }
-    .ss-nav-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .ss-nav-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; width: min(340px, 92%); }
     .ss-nav-btn {
       appearance: none; border: 3px solid #fff; border-bottom-width: 5px;
-      border-radius: 14px; padding: 8px 16px;
+      border-radius: 14px; padding: 10px 18px; min-height: 44px; flex: 1 1 138px;
+      display: inline-flex; align-items: center; justify-content: center; line-height: 1; white-space: nowrap;
       background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%);
-      color: #fff; font-weight: 900; font-size: 12px;
+      color: #fff; font-weight: 900; font-size: 12.5px;
       text-transform: uppercase; letter-spacing: 0.04em;
       transform: skewX(-8deg); cursor: pointer;
       box-shadow: 0 4px 0 #0c4a6e, 0 8px 14px rgba(0,0,0,0.35);
@@ -168,11 +173,13 @@
     /* Chase Alert Meter & Active Powerups */
     .status-strip {
       position: fixed;
-      top: max(68px, calc(env(safe-area-inset-top) + 60px));
+      top: max(76px, calc(env(safe-area-inset-top) + 66px));
       left: 50%; transform: translateX(-50%);
+      width: min(94vw, 480px);
       z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 6px;
-      pointer-events: none;
+      pointer-events: none; transition: opacity 0.15s ease;
     }
+    body.in-menu .status-strip { opacity: 0; }
 
     .danger-pill {
       display: none; align-items: center; gap: 7px;
@@ -187,7 +194,7 @@
     .danger-pill img { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #fde047; object-fit: cover; }
     @keyframes pulse { from { transform: scale(0.96); } to { transform: scale(1.05); } }
 
-    .pu-row { display: flex; gap: 6px; }
+    .pu-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
     .pu-badge {
       padding: 3px 10px; border-radius: 999px;
       font-size: 10.5px; font-weight: 900;
@@ -315,7 +322,8 @@
       box-shadow: 0 8px 22px rgba(245,158,11,0.38); letter-spacing: 0.02em;
     }
     .btn-play:active { transform: translateY(3px); border-bottom-width: 3px; }
-    .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .actions { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+    .actions .ss-nav-btn { flex: 0 0 auto; min-width: 112px; min-height: 48px; }
 
     /* Missions & Flask Shop inside Start Menu */
     .meta-panel {
@@ -333,19 +341,19 @@
     }
     .mission-item {
       font-size: 11px; color: #f6e7d4; font-weight: 700;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .mission-item:last-child { border-bottom: none; }
-    .mission-item span.prog { color: #38bdf8; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .mission-item span.prog { color: #38bdf8; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .shop-item {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; color: #f6e7d4; font-weight: 700; padding: 2px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 11px; color: #f6e7d4; font-weight: 700; padding: 3px 0;
     }
     .shop-btn {
       appearance: none; border: 1.5px solid #f472b6; border-radius: 999px;
-      background: rgba(244,114,182,0.18); color: #fff;
-      font-size: 10px; font-weight: 900; padding: 2px 8px; cursor: pointer;
+      background: rgba(244,114,182,0.18); color: #fff; white-space: nowrap;
+      font-size: 10px; font-weight: 900; padding: 3px 9px; cursor: pointer;
     }
     .shop-btn:disabled { opacity: 0.4; cursor: default; }
 
@@ -360,7 +368,7 @@
     .callout.show { opacity: 1; transform: translateX(-50%) scale(1.06); }
   </style>
 </head>
-<body>
+<body class="in-menu">
   <canvas id="gameCanvas"></canvas>
 
   <!-- Subway Surfers Glossy Arcade HUD -->
@@ -387,7 +395,7 @@
       <img id="dangerImg" alt="Alan H.R Berg" />
       Alan H.R Berg is right behind you!
     </div>
-    <div class="fever-wrap" title="Hammer Fever Rush meter"><div class="fever-fill" id="feverFill"></div></div>
+    <div class="fever-wrap" title="Bottle Fever Rush meter"><div class="fever-fill" id="feverFill"></div></div>
     <div class="pu-row" id="puRow"></div>
   </div>
 
@@ -448,7 +456,7 @@
       </div>
 
       <div class="actions">
-        <button class="ss-play-btn" style="font-size:18px;padding:10px 26px;width:auto;" id="btnDrawerPlay">PLAY NOW</button>
+        <button class="ss-play-btn" style="font-size:18px;padding:10px 26px;width:auto;min-height:48px;" id="btnDrawerPlay">PLAY NOW</button>
         <button class="ss-nav-btn" id="btnCloseDrawer">Back</button>
       </div>
     </div>
@@ -1425,6 +1433,18 @@
       let alanDanger = 0; // > 0 means Alan is right behind you!
       let shieldTime = 0, magnetTime = 0, doubleTime = 0, jetpackTime = 0, landGrace = 0, skyFlaskTimer = 0;
       let feverCharge = 0, feverTime = 0, groundY = 0, squashY = 1, lastWasAirborne = false, jumpsLeft = 2;
+      let coyoteTimer = 0, jumpBuffer = 0;
+      let chunksSincePowerup = 2, jetpackCooldown = 0;
+      const zoneColorTemp = new THREE.Color();
+      const handWorldTemp = new THREE.Vector3();
+      const burstPosTemp = new THREE.Vector3();
+      let lastHudScore = -1, lastHudMult = -1, lastHudFlasks = -1, lastHudDanger = false, lastHudPuKey = "", lastHudFeverPct = -1;
+      const elHudScore = document.getElementById("hudScore");
+      const elHudMult = document.getElementById("hudMult");
+      const elHudFlasks = document.getElementById("hudFlasks");
+      const elDangerPill = document.getElementById("dangerPill");
+      const elFeverFill = document.getElementById("feverFill");
+      const elPuRow = document.getElementById("puRow");
 
       // 3D Wind Speed Lines streaking past the walls for visceral Subway Surfers speed feel!
       const speedLines = [];
@@ -1464,75 +1484,99 @@
         }
       }
 
+      function pickPowerupKind() {
+        // Weighted like Subway Surfers: Jetpack is RARE (~10% weight + cooldown + never while flying!)
+        const allowJetpack = jetpackCooldown <= 0 && jetpackTime <= 0;
+        const pool = allowJetpack
+          ? [["magnet", 34], ["shield", 30], ["double", 26], ["jetpack", 10]]
+          : [["magnet", 38], ["shield", 34], ["double", 28]];
+        const total = pool.reduce((s, e) => s + e[1], 0);
+        let roll = Math.random() * total;
+        for (const [k, w] of pool) {
+          roll -= w;
+          if (roll <= 0) return k;
+        }
+        return "magnet";
+      }
+
       function spawnPattern(baseZ) {
-        // Rich multi-beat Subway Surfers patterns (including ramps + elevated rooftop decks!)
+        // Rich multi-beat Subway Surfers patterns returning exact chunk spacing (ZERO overlaps!)
         const safeLane = Math.floor(Math.random() * 3);
         const otherLanes = [0, 1, 2].filter((l) => l !== safeLane);
+        chunksSincePowerup += 1;
+        if (jetpackCooldown > 0) jetpackCooldown -= 1;
 
         const r = Math.random();
-        if (r < 0.30) {
-          // RAMP -> ELEVATED ROOFTOP DECK (run high above the hallway for bonus Hammer lines!)
-          obstacles.push(createObstacle("ramp", safeLane, baseZ + 2.6));
-          obstacles.push(createObstacle("deck", safeLane, baseZ - 6.4));
-          // Low obstacle in side lane for contrast
-          obstacles.push(createObstacle(Math.random() < 0.5 ? "sofa" : "table", otherLanes[0], baseZ - 3.5));
-          // Elevated Hammers running along the entire rooftop deck!
+        let spacing = 17.5;
+        let puAllowedHere = true;
+        if (r < 0.28) {
+          // RAMP -> ELEVATED ROOFTOP DECK (run high above the hallway for bonus Bottle lines!)
+          obstacles.push(createObstacle("ramp", safeLane, baseZ));
+          obstacles.push(createObstacle("deck", safeLane, baseZ - 9.0));
+          obstacles.push(createObstacle(Math.random() < 0.5 ? "sofa" : "table", otherLanes[0], baseZ - 4.5));
           for (let i = 0; i < 6; i++) {
             const fm = createFlaskBottleMesh();
-            fm.position.set(LANES[safeLane], 2.35, baseZ - 1.4 - i * 1.9);
+            fm.position.set(LANES[safeLane], 2.35, baseZ - 3.6 - i * 1.9);
             scene.add(fm);
             flasks.push({ mesh: fm, collected: false });
           }
-          // Guaranteed power-up reward at the end of the rooftop!
-          const kinds = ["shield", "magnet", "double", "jetpack"];
-          const kind = kinds[Math.floor(Math.random() * kinds.length)];
-          const pm = createPowerupMesh(kind);
-          pm.position.set(LANES[safeLane], 2.35, baseZ - 12.2);
-          scene.add(pm);
-          powerups.push({ kind, mesh: pm, collected: false });
-          return;
-        } else if (r < 0.56) {
+          if (chunksSincePowerup >= 2 && Math.random() < 0.45) {
+            const kind = pickPowerupKind();
+            const pm = createPowerupMesh(kind);
+            pm.position.set(LANES[safeLane], 2.38, baseZ - 14.5);
+            scene.add(pm);
+            powerups.push({ kind, mesh: pm, collected: false });
+            chunksSincePowerup = 0;
+            if (kind === "jetpack") jetpackCooldown = 6;
+          }
+          return 23.5;
+        } else if (r < 0.54) {
           // Two-beat reflex chain: jump TABLE -> immediate slide BANNER!
-          obstacles.push(createObstacle("table", safeLane, baseZ + 2.2));
-          obstacles.push(createObstacle("banner", safeLane, baseZ - 6.6));
-          obstacles.push(createObstacle("sofa", otherLanes[0], baseZ - 2.0));
+          obstacles.push(createObstacle("table", safeLane, baseZ));
+          obstacles.push(createObstacle("banner", safeLane, baseZ - 9.2));
+          obstacles.push(createObstacle("sofa", otherLanes[0], baseZ - 3.2));
           for (let i = -1; i <= 1; i++) {
             const fm = createFlaskBottleMesh();
-            fm.position.set(LANES[safeLane], Math.max(0.32, 2.25 - Math.abs(i) * 0.4), baseZ + 2.2 + i * 1.9);
+            fm.position.set(LANES[safeLane], Math.max(0.34, 2.3 - Math.abs(i) * 0.45), baseZ + i * 2.0);
             scene.add(fm);
             flasks.push({ mesh: fm, collected: false });
           }
+          spacing = 19.0;
         } else if (r < 0.78) {
           // Diagonal weave: blocks shift lane-to-lane forcing crisp swipes!
-          obstacles.push(createObstacle("sofa", otherLanes[0], baseZ + 1.5));
-          obstacles.push(createObstacle("table", safeLane, baseZ - 5.2));
-          obstacles.push(createObstacle("sofa", otherLanes[1], baseZ - 5.2));
+          obstacles.push(createObstacle("sofa", otherLanes[0], baseZ));
+          obstacles.push(createObstacle("table", safeLane, baseZ - 7.0));
+          obstacles.push(createObstacle("sofa", otherLanes[1], baseZ - 7.0));
           for (let i = 0; i < 4; i++) {
             const fm = createFlaskBottleMesh();
-            fm.position.set(LANES[safeLane], 0.24, baseZ + 3.2 - i * 1.7);
+            fm.position.set(LANES[safeLane], 0.28, baseZ + 2.4 - i * 1.8);
             scene.add(fm);
             flasks.push({ mesh: fm, collected: false });
           }
+          spacing = 17.5;
         } else {
-          // Rolling hamster ball + jump table + clear flask lane!
-          obstacles.push(createObstacle("ball", otherLanes[0], baseZ - 11));
+          // Rolling hamster ball + jump table + clear Bottle lane!
+          obstacles.push(createObstacle("ball", otherLanes[0], baseZ - 6.0));
           obstacles.push(createObstacle("table", otherLanes[1], baseZ));
           for (let i = -1; i <= 2; i++) {
             const fm = createFlaskBottleMesh();
-            fm.position.set(LANES[safeLane], 0.24, baseZ + i * 2.1);
+            fm.position.set(LANES[safeLane], 0.28, baseZ - i * 2.1);
             scene.add(fm);
             flasks.push({ mesh: fm, collected: false });
           }
+          spacing = 17.0;
         }
 
-        if (Math.random() < 0.28) {
-          const kinds = ["shield", "magnet", "double", "jetpack"];
-          const kind = kinds[Math.floor(Math.random() * kinds.length)];
+        if (puAllowedHere && chunksSincePowerup >= 2 && Math.random() < 0.22) {
+          const kind = pickPowerupKind();
           const pm = createPowerupMesh(kind);
-          pm.position.set(LANES[safeLane], 0.35, baseZ - 8.2);
+          pm.position.set(LANES[safeLane], 0.38, baseZ - 8.2);
           scene.add(pm);
           powerups.push({ kind, mesh: pm, collected: false });
+          chunksSincePowerup = 0;
+          if (kind === "jetpack") jetpackCooldown = 6;
         }
+        return spacing;
       }
 
       function startGame() {
@@ -1543,7 +1587,9 @@
         dist = 0; score = 0; baseMult = permMult; runFlasks = 0; alanDanger = 0; runTime = 0;
         shieldTime = 0; magnetTime = 0; doubleTime = 0; jetpackTime = 0; landGrace = 0; skyFlaskTimer = 0; stumbleShake = 0;
         feverCharge = 0; feverTime = 0; groundY = 0; squashY = 1; lastWasAirborne = false; jumpsLeft = 2;
-        jetpackGroup.visible = false; magnetRing.visible = false;
+        coyoteTimer = 0.12; jumpBuffer = 0; chunksSincePowerup = 2; jetpackCooldown = 2;
+        lastHudScore = -1; lastHudMult = -1; lastHudFlasks = -1; lastHudPuKey = "__reset__"; lastHudFeverPct = -1;
+        jetpackGroup.visible = false; magnetRing.visible = false; shieldBall.visible = false;
         hamsterGroup.position.set(0, 0, 0);
         hamsterGroup.rotation.set(0, 0, 0);
         hamsterGroup.scale.set(1, 1, 1);
@@ -1552,11 +1598,12 @@
         alanGroup.rotation.set(0, 0, 0);
         aArmRGroup.rotation.set(0, 0, 0);
         introHammer.visible = true;
-        nextSpawnZ = -24;
-        for (let i = 0; i < 4; i++) { spawnPattern(nextSpawnZ); nextSpawnZ -= 18; }
+        nextSpawnZ = -26;
+        for (let i = 0; i < 4; i++) { nextSpawnZ -= spawnPattern(nextSpawnZ); }
         phase = "intro";
         showCallout("HEY! STOP THAT HAMSTER!", 2250);
         sfx.stumble();
+        document.body.classList.remove("in-menu");
         document.getElementById("ssHome").classList.add("hidden");
         document.getElementById("startOverlay").classList.add("hidden");
         document.getElementById("overOverlay").classList.add("hidden");
@@ -1591,17 +1638,27 @@
       }
 
       function updateHUD() {
-        document.getElementById("hudScore").textContent = Math.floor(score);
-        document.getElementById("hudMult").textContent = "x" + getActiveMult();
-        document.getElementById("hudFlasks").textContent = runFlasks;
-        document.getElementById("dangerPill").classList.toggle("show", phase === "playing" && alanDanger > 0);
-        document.getElementById("feverFill").style.width = `${feverTime > 0 ? (feverTime / 6) * 100 : feverCharge}%`;
-        const pr = document.getElementById("puRow"); pr.innerHTML = "";
-        if (feverTime > 0) pr.innerHTML += `<div class="pu-badge fever">FEVER RUSH ${Math.ceil(feverTime)}s</div>`;
-        if (shieldTime > 0) pr.innerHTML += `<div class="pu-badge shield">Ball Shield ${Math.ceil(shieldTime)}s</div>`;
-        if (magnetTime > 0) pr.innerHTML += `<div class="pu-badge magnet">Magnet ${Math.ceil(magnetTime)}s</div>`;
-        if (doubleTime > 0) pr.innerHTML += `<div class="pu-badge double">2× Mult ${Math.ceil(doubleTime)}s</div>`;
-        if (jetpackTime > 0) pr.innerHTML += `<div class="pu-badge jetpack">Jetpack ${Math.ceil(jetpackTime)}s</div>`;
+        const sc = Math.floor(score);
+        if (sc !== lastHudScore) { lastHudScore = sc; elHudScore.textContent = sc; }
+        const ml = getActiveMult();
+        if (ml !== lastHudMult) { lastHudMult = ml; elHudMult.textContent = "x" + ml; }
+        if (runFlasks !== lastHudFlasks) { lastHudFlasks = runFlasks; elHudFlasks.textContent = runFlasks; }
+        const showDanger = phase === "playing" && alanDanger > 0;
+        if (showDanger !== lastHudDanger) { lastHudDanger = showDanger; elDangerPill.classList.toggle("show", showDanger); }
+        const fPct = Math.round(feverTime > 0 ? (feverTime / 6) * 100 : feverCharge);
+        if (fPct !== lastHudFeverPct) { lastHudFeverPct = fPct; elFeverFill.style.width = `${fPct}%`; }
+        const fS = Math.ceil(feverTime), shS = Math.ceil(shieldTime), mS = Math.ceil(magnetTime), dS = Math.ceil(doubleTime), jS = Math.ceil(jetpackTime);
+        const puKey = `${fS}|${shS}|${mS}|${dS}|${jS}`;
+        if (puKey !== lastHudPuKey) {
+          lastHudPuKey = puKey;
+          let html = "";
+          if (fS > 0) html += `<div class="pu-badge fever">FEVER RUSH ${fS}s</div>`;
+          if (shS > 0) html += `<div class="pu-badge shield">Ball Shield ${shS}s</div>`;
+          if (mS > 0) html += `<div class="pu-badge magnet">Magnet ${mS}s</div>`;
+          if (dS > 0) html += `<div class="pu-badge double">2× Mult ${dS}s</div>`;
+          if (jS > 0) html += `<div class="pu-badge jetpack">Jetpack ${jS}s</div>`;
+          elPuRow.innerHTML = html;
+        }
       }
 
       // ======== SWIPE + KEYBOARD CONTROLS ========
@@ -1612,10 +1669,11 @@
       }
       function doJump() {
         if (phase !== "playing" || jetpackTime > 0) return;
-        const onGround = y <= groundY + 0.16;
+        const onGround = y <= groundY + 0.18 || coyoteTimer > 0;
         if (onGround) {
-          vy = selectedAge === "puthiya" ? 14.0 : 13.2;
+          vy = selectedAge === "puthiya" ? 14.2 : 13.4;
           jumpsLeft = 1;
+          coyoteTimer = 0; jumpBuffer = 0;
           sliding = 0;
           squashY = 1.24; // Crisp takeoff stretch!
           advanceMission("jumps", 1, false);
@@ -1624,17 +1682,21 @@
           // Super Sneakers-style Double Jump mid-air boost!
           vy = selectedAge === "puthiya" ? 13.6 : 12.8;
           jumpsLeft -= 1;
+          jumpBuffer = 0;
           sliding = 0;
           squashY = 1.28;
-          spawnBurst(new THREE.Vector3(hamsterGroup.position.x, y + 0.1, 0), 0x38bdf8);
+          burstPosTemp.set(hamsterGroup.position.x, y + 0.1, 0);
+          spawnBurst(burstPosTemp, 0x38bdf8);
           showCallout("DOUBLE JUMP!");
           advanceMission("jumps", 1, false);
           sfx.powerup();
+        } else {
+          jumpBuffer = 0.14;
         }
       }
       function doSlide() {
         if (phase !== "playing") return;
-        if (y > 0.1) vy = -22; // Subway Surfers fast-drop!
+        if (y > groundY + 0.1) vy = -23; // Subway Surfers fast-drop!
         sliding = 0.62;
         sfx.roll();
       }
@@ -1716,25 +1778,30 @@
       document.getElementById("btnPlay").addEventListener("click", startGame);
       document.getElementById("btnDrawerPlay").addEventListener("click", startGame);
       document.getElementById("btnOpenSkins").addEventListener("click", () => {
+        document.body.classList.remove("in-menu");
         document.getElementById("ssHome").classList.add("hidden");
         document.getElementById("startOverlay").classList.remove("hidden");
       });
       document.getElementById("btnOpenShop").addEventListener("click", () => {
+        document.body.classList.remove("in-menu");
         document.getElementById("ssHome").classList.add("hidden");
         document.getElementById("startOverlay").classList.remove("hidden");
       });
       document.getElementById("btnCloseDrawer").addEventListener("click", () => {
+        document.body.classList.add("in-menu");
         document.getElementById("startOverlay").classList.add("hidden");
         document.getElementById("ssHome").classList.remove("hidden");
       });
       document.getElementById("btnRetry").addEventListener("click", startGame);
       document.getElementById("btnOverMenu").addEventListener("click", () => {
-        phase = "menu"; document.getElementById("overOverlay").classList.add("hidden");
+        phase = "menu"; document.body.classList.add("in-menu");
+        document.getElementById("overOverlay").classList.add("hidden");
         document.getElementById("startOverlay").classList.add("hidden");
         document.getElementById("ssHome").classList.remove("hidden");
       });
       document.getElementById("btnPause").addEventListener("click", () => {
-        phase = "menu"; document.getElementById("overOverlay").classList.add("hidden");
+        phase = "menu"; document.body.classList.add("in-menu");
+        document.getElementById("overOverlay").classList.add("hidden");
         document.getElementById("startOverlay").classList.add("hidden");
         document.getElementById("ssHome").classList.remove("hidden");
       });
@@ -1835,16 +1902,15 @@
               currentZoneIdx = nextZone;
             }
           }
-          // Smoothly blend room background & fog color into the active house zone!
-          const zCol = new THREE.Color(ZONES[currentZoneIdx].fog);
-          scene.background.lerp(zCol, Math.min(1, dt * 1.4));
-          scene.fog.color.lerp(zCol, Math.min(1, dt * 1.4));
+          // Smoothly blend room background & fog color into the active house zone (zero alloc!)
+          zoneColorTemp.set(ZONES[currentZoneIdx].fog);
+          scene.background.lerp(zoneColorTemp, Math.min(1, dt * 1.4));
+          scene.fog.color.lerp(zoneColorTemp, Math.min(1, dt * 1.4));
 
-          // Spawn new patterns seamlessly ahead
+          // Spawn non-overlapping patterns far down the hallway
           nextSpawnZ += effSpeed * dt;
-          if (nextSpawnZ > -42) {
-            spawnPattern(nextSpawnZ - 18);
-            nextSpawnZ -= Math.max(13.5, 19 - (effSpeed - 17) * 0.25);
+          while (nextSpawnZ > -62) {
+            nextSpawnZ -= spawnPattern(nextSpawnZ);
           }
 
           // Snappy lane lerp + tilt
@@ -1894,17 +1960,25 @@
           } else {
             jetpackGroup.visible = false;
             if (y > groundY || vy > 0) {
+              if (coyoteTimer > 0) coyoteTimer = Math.max(0, coyoteTimer - dt);
               y += vy * dt;
               vy -= 36 * dt;
               if (y <= groundY) {
                 if (lastWasAirborne && vy < -8) {
                   squashY = 0.72; // Satisfying landing squash!
-                  spawnBurst(new THREE.Vector3(hxNow, groundY + 0.1, 0), 0xfde68a);
+                  burstPosTemp.set(hxNow, groundY + 0.1, 0);
+                  spawnBurst(burstPosTemp, 0xfde68a);
                 }
                 y = groundY; vy = 0;
                 jumpsLeft = 2;
+                coyoteTimer = 0.12;
+                if (jumpBuffer > 0) doJump();
               }
+            } else {
+              coyoteTimer = 0.12;
+              if (jumpBuffer > 0) doJump();
             }
+            if (jumpBuffer > 0) jumpBuffer = Math.max(0, jumpBuffer - dt);
             lastWasAirborne = y > groundY + 0.1;
           }
           // Slide / Roll squash + jump stretch
@@ -2013,7 +2087,7 @@
             const p = powerups[i];
             p.mesh.position.z += effSpeed * dt;
             p.mesh.rotation.y += dt * 3.5;
-            if (Math.hypot(p.mesh.position.x - hx, p.mesh.position.z) < 1.25) {
+            if (Math.abs(p.mesh.position.y - y) < 2.2 && Math.hypot(p.mesh.position.x - hx, p.mesh.position.z) < 1.25) {
               if (p.kind === "shield") shieldTime = 9 + (upgrades.shield || 0) * 1.5;
               if (p.kind === "magnet") magnetTime = 8 + (upgrades.magnet || 0) * 1.5;
               if (p.kind === "double") doubleTime = 10 + (upgrades.double || 0) * 1.5;
@@ -2046,11 +2120,10 @@
           aArmRGroup.rotation.z += (-0.2 - aArmRGroup.rotation.z) * smooth;
 
           alanGroup.updateMatrixWorld(true);
-          const handWorld = new THREE.Vector3();
-          aHand.getWorldPosition(handWorld);
-          hamsterGroup.position.x += (handWorld.x - hamsterGroup.position.x) * Math.min(1, dt * 9);
-          hamsterGroup.position.y += ((handWorld.y - 0.55) - hamsterGroup.position.y) * Math.min(1, dt * 9);
-          hamsterGroup.position.z += ((handWorld.z + 0.05) - hamsterGroup.position.z) * Math.min(1, dt * 9);
+          aHand.getWorldPosition(handWorldTemp);
+          hamsterGroup.position.x += (handWorldTemp.x - hamsterGroup.position.x) * Math.min(1, dt * 9);
+          hamsterGroup.position.y += ((handWorldTemp.y - 0.55) - hamsterGroup.position.y) * Math.min(1, dt * 9);
+          hamsterGroup.position.z += ((handWorldTemp.z + 0.05) - hamsterGroup.position.z) * Math.min(1, dt * 9);
           hamsterGroup.scale.set(0.95, 1.05, 0.95);
           hamsterGroup.rotation.set(0.25, Math.sin(runTime * 15) * 0.32, Math.sin(runTime * 20) * 0.22);
         } else {

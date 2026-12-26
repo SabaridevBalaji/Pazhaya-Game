@@ -1,4 +1,4 @@
-const CACHE_NAME = "pazhaya-game-v4";
+const CACHE_NAME = "pazhaya-game-v5";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./alan-face.jpg"];
 
 self.addEventListener("install", (event) => {
